@@ -1,0 +1,173 @@
+"use client";
+
+import React, { useState } from "react";
+import Link from "next/link";
+import { Lock, Mail, User, X } from "lucide-react";
+import { useStore } from "@/context/StoreContext";
+
+export function AccountDrawer() {
+  const { locale, dir, isAccountDrawerOpen, setAccountDrawerOpen } = useStore();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [signedInUser, setSignedInUser] = useState<string | null>(null);
+
+  const handleLogin = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!email.trim()) return;
+    setSignedInUser(email.split("@")[0]);
+  };
+
+  return (
+    <div
+      className={`fixed inset-0 z-50 flex justify-end overflow-hidden transition-opacity duration-300 ${
+        isAccountDrawerOpen
+          ? "opacity-100 pointer-events-auto"
+          : "opacity-0 pointer-events-none"
+      }`}
+      aria-hidden={!isAccountDrawerOpen}
+    >
+      <div
+        className="fixed inset-0 bg-black/50 backdrop-blur-[1px]"
+        onClick={() => setAccountDrawerOpen(false)}
+      />
+      <div
+        className={`relative z-10 flex h-full w-full max-w-sm flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+          isAccountDrawerOpen
+            ? "translate-x-0"
+            : dir === "rtl"
+            ? "-translate-x-full"
+            : "translate-x-full"
+        }`}
+      >
+        <div className="flex items-center justify-between bg-[#0B3D1C] px-5 py-4 text-white">
+          <div className="flex items-center gap-2">
+            <User className="h-5 w-5 text-[#24D800]" />
+            <h2 className="text-base font-bold">
+              {locale === "ar" ? "تسجيل الدخول" : "Sign in"}
+            </h2>
+          </div>
+          <button
+            type="button"
+            onClick={() => setAccountDrawerOpen(false)}
+            className="rounded-full p-1 text-white/80 hover:bg-white/10 hover:text-white"
+            aria-label="Close sign in drawer"
+          >
+            <X className="h-5 w-5" />
+          </button>
+        </div>
+
+        <div className="flex-1 overflow-y-auto p-6">
+          {signedInUser ? (
+            <div className="rounded-2xl border border-[#E8E8E8] bg-[#F3F8F1] p-5 text-center">
+              <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#0B7A2F] text-white font-bold uppercase">
+                {signedInUser[0]}
+              </div>
+              <p className="font-bold text-[#151515]">
+                {locale === "ar" ? `مرحباً، ${signedInUser}` : `Welcome back, ${signedInUser}`}
+              </p>
+              <p className="mt-1 text-xs text-[#888888]">
+                {locale === "ar" ? "تم تسجيل دخولك بنجاح" : "Signed in to Lion Fitness"}
+              </p>
+              <div className="mt-4 flex flex-col gap-2">
+                <Link
+                  href="/account"
+                  onClick={() => setAccountDrawerOpen(false)}
+                  className="rounded-full bg-[#0B7A2F] py-2 text-xs font-bold text-white"
+                >
+                  {locale === "ar" ? "لوحة حسابي" : "Go to My Account"}
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setSignedInUser(null)}
+                  className="text-xs font-semibold text-[#888888] hover:text-red-600"
+                >
+                  {locale === "ar" ? "تسجيل الخروج" : "Log out"}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <form onSubmit={handleLogin} className="space-y-4">
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#151515]">
+                  {locale === "ar"
+                    ? "البريد الإلكتروني أو اسم المستخدم *"
+                    : "Username or email address *"}
+                </label>
+                <div className="flex items-center rounded-xl border border-[#E8E8E8] px-3 py-2.5 focus-within:border-[#0B7A2F]">
+                  <Mail className="me-2 h-4 w-4 text-[#888888]" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="athlete@lionfitness.eg"
+                    className="w-full text-sm focus:outline-none"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-bold text-[#151515]">
+                  {locale === "ar" ? "كلمة المرور *" : "Password *"}
+                </label>
+                <div className="flex items-center rounded-xl border border-[#E8E8E8] px-3 py-2.5 focus-within:border-[#0B7A2F]">
+                  <Lock className="me-2 h-4 w-4 text-[#888888]" />
+                  <input
+                    type="password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full text-sm focus:outline-none"
+                  />
+                </div>
+              </div>
+              <button
+                type="submit"
+                className="w-full rounded-full bg-[#0B7A2F] py-3 text-sm font-bold text-white transition hover:bg-[#0B3D1C]"
+              >
+                {locale === "ar" ? "دخول" : "LOG IN"}
+              </button>
+
+              <div className="relative py-2 text-center text-xs text-[#888888]">
+                <span className="bg-white px-3">
+                  {locale === "ar" ? "أو سجل الدخول عبر" : "OR LOGIN WITH"}
+                </span>
+                <div className="absolute inset-x-0 top-1/2 -z-10 h-px bg-[#E8E8E8]" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSignedInUser("Google Athlete")}
+                  className="rounded-xl border border-[#E8E8E8] py-2 text-xs font-bold text-[#151515] hover:bg-[#F3F8F1]"
+                >
+                  Google
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSignedInUser("Facebook Athlete")}
+                  className="rounded-xl border border-[#E8E8E8] py-2 text-xs font-bold text-[#1877F2] hover:bg-[#F3F8F1]"
+                >
+                  Facebook
+                </button>
+              </div>
+
+              <div className="pt-4 border-t border-[#E8E8E8] text-center">
+                <p className="text-xs text-[#888888] mb-2">
+                  {locale === "ar" ? "ليس لديك حساب؟" : "No account yet?"}
+                </p>
+                <Link
+                  href="/account"
+                  onClick={() => setAccountDrawerOpen(false)}
+                  className="inline-block text-xs font-extrabold text-[#0B7A2F] underline"
+                >
+                  {locale === "ar" ? "إنشاء حساب جديد" : "CREATE AN ACCOUNT"}
+                </Link>
+              </div>
+            </form>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

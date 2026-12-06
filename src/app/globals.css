@@ -1,0 +1,131 @@
+@import "tailwindcss";
+
+:root {
+  --lf-primary: #0B7A2F;
+  --lf-deep: #0B3D1C;
+  --lf-accent: #24D800;
+  --lf-tint: #F3F8F1;
+  --lf-surface: #FFFFFF;
+  --lf-light: #F4F4F4;
+  --lf-border: #E8E8E8;
+  --lf-text: #464646;
+  --lf-text-light: #888888;
+  --lf-dark: #151515;
+}
+
+@theme inline {
+  --color-lf-primary: var(--lf-primary);
+  --color-lf-deep: var(--lf-deep);
+  --color-lf-accent: var(--lf-accent);
+  --color-lf-tint: var(--lf-tint);
+  --color-lf-light: var(--lf-light);
+  --color-lf-border: var(--lf-border);
+  --color-lf-text: var(--lf-text);
+  --color-lf-muted: var(--lf-text-light);
+  --color-lf-dark: var(--lf-dark);
+  --font-sans: var(--font-alexandria), var(--font-manrope), Arial, Helvetica, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: hidden;
+}
+
+body {
+  background-color: #FFFFFF;
+  color: var(--lf-text);
+  font-family: var(--font-alexandria), var(--font-manrope), Arial, Helvetica, sans-serif;
+  overflow-x: hidden;
+}
+
+button,
+[role="button"],
+a,
+select,
+summary,
+input[type="submit"],
+input[type="button"],
+input[type="checkbox"],
+input[type="radio"] {
+  cursor: pointer;
+}
+
+button:disabled,
+input:disabled {
+  cursor: not-allowed;
+}
+
+@keyframes lf-marquee {
+  0% {
+    transform: translateX(0%);
+  }
+  100% {
+    transform: translateX(-50%);
+  }
+}
+
+.animate-lf-marquee {
+  display: flex;
+  width: max-content;
+  animation: lf-marquee 38s linear infinite;
+}
+
+.animate-lf-marquee:hover {
+  animation-play-state: paused;
+}
+
+[dir="rtl"] .animate-lf-marquee {
+  animation-direction: reverse;
+}
+
+@keyframes lf-word-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  15% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  85% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+}
+
+.animate-lf-word-slide {
+  display: inline-block;
+  animation: lf-word-slide 2.8s ease-in-out;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Custom sleek scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: #f4f4f4;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #0B7A2F;
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #0B3D1C;
+}

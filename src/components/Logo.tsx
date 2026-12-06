@@ -1,0 +1,25 @@
+import React from "react";
+
+export function LionLogo({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="flex items-center gap-2.5 select-none">
+      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#24D800]/70 shadow-sm bg-[#D9FF00]">
+        <img
+          src="/images/logo.jpg"
+          alt="Lion Fitness Store Logo"
+          className="h-full w-full object-cover"
+        />
+      </div>
+      {!compact && (
+        <div className="flex flex-col leading-none">
+          <span className="text-[16px] sm:text-[17px] font-extrabold tracking-wide text-white uppercase whitespace-nowrap">
+            LION <span className="text-[#24D800]">FITNESS</span>
+          </span>
+          <span className="text-[9.5px] font-bold tracking-[0.18em] text-white/80 uppercase mt-0.5 whitespace-nowrap">
+            EAT. TRAIN. ROAR.
+          </span>
+        </div>
+      )}
+    </div>
+  );
+}
