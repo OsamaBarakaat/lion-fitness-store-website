@@ -85,11 +85,11 @@ export function AutoScrollCarousel({
       onTouchStart={() => setPaused(true)}
       onTouchEnd={() => setPaused(false)}
     >
-      {/* Scrollable Horizontal Track */}
+      {/* Scrollable Horizontal Track — generous py-3 px-1 prevents hover lift/border/shadow clipping */}
       <div
         ref={trackRef}
         onScroll={updateProgress}
-        className="no-scrollbar flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth pb-2"
+        className="no-scrollbar flex gap-3 sm:gap-4 overflow-x-auto scroll-smooth py-3 px-1"
       >
         {children}
       </div>
@@ -99,7 +99,7 @@ export function AutoScrollCarousel({
         type="button"
         onClick={() => scrollStep("prev")}
         aria-label="Scroll previous"
-        className="absolute start-1 top-1/2 z-10 hidden -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full border border-[#E8E8E8] bg-white/95 text-[#0B3D1C] shadow-md transition hover:bg-[#0B7A2F] hover:text-white md:group-hover/carousel:flex"
+        className="absolute start-1 top-1/2 z-10 hidden -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611]/95 text-white shadow-md transition hover:border-[#D9FF00] hover:bg-[#D9FF00] hover:text-[#070A07] md:group-hover/carousel:flex"
       >
         {dir === "rtl" ? (
           <ChevronRight className="h-4 w-4" />
@@ -111,7 +111,7 @@ export function AutoScrollCarousel({
         type="button"
         onClick={() => scrollStep("next")}
         aria-label="Scroll next"
-        className="absolute end-1 top-1/2 z-10 hidden -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full border border-[#E8E8E8] bg-white/95 text-[#0B3D1C] shadow-md transition hover:bg-[#0B7A2F] hover:text-white md:group-hover/carousel:flex"
+        className="absolute end-1 top-1/2 z-10 hidden -translate-y-1/2 h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611]/95 text-white shadow-md transition hover:border-[#D9FF00] hover:bg-[#D9FF00] hover:text-[#070A07] md:group-hover/carousel:flex"
       >
         {dir === "rtl" ? (
           <ChevronLeft className="h-4 w-4" />
@@ -120,11 +120,11 @@ export function AutoScrollCarousel({
         )}
       </button>
 
-      {/* Thin Green Progress Bar Track (matching mfsupps.com screenshot) */}
+      {/* Thin Progress Bar Track */}
       {showProgress && (
-        <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-[#E8E8E8]">
+        <div className="mt-3 h-[3px] w-full overflow-hidden rounded-full bg-[#1E2A1E]">
           <div
-            className="h-full rounded-full bg-[#0B3D1C] transition-all duration-300"
+            className="h-full rounded-full bg-[#D9FF00] transition-all duration-300"
             style={{ width: `${Math.round(progress * 100)}%` }}
           />
         </div>

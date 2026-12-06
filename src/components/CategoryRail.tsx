@@ -63,7 +63,7 @@ export function CategoryRail() {
       {/* Dimmed Backdrop when Desktop Sidebar / Megamenu is Expanded */}
       <div
         onClick={closeDesktopSidebar}
-        className={`fixed inset-0 z-30 hidden bg-black/45 backdrop-blur-[1px] transition-opacity duration-300 lg:block ${
+        className={`fixed inset-0 z-30 hidden bg-black/70 backdrop-blur-[2px] transition-opacity duration-300 lg:block ${
           desktopExpanded ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
@@ -77,9 +77,9 @@ export function CategoryRail() {
         }}
         className="fixed top-0 bottom-0 start-0 z-40 hidden lg:flex"
       >
-        {/* Main Sidebar Column (Unified closed & expanded list + unified icons) */}
+        {/* Main Dark Obsidian Sidebar Column */}
         <aside
-          className={`flex h-full flex-col border-e border-[#E8E8E8] bg-white shadow-lg transition-all duration-300 ease-out ${
+          className={`flex h-full flex-col border-e border-[#1E2A1E] bg-[#0B0F0B] text-white shadow-2xl transition-all duration-300 ease-out ${
             desktopExpanded ? "w-[272px]" : "w-14"
           }`}
         >
@@ -95,13 +95,13 @@ export function CategoryRail() {
                 }
               }}
               aria-label={t.allCategories}
-              className={`flex items-center overflow-hidden rounded-full bg-[#0B7A2F] text-white shadow-sm transition-all duration-300 hover:bg-[#0B3D1C] ${
+              className={`flex items-center overflow-hidden rounded-full bg-[#D9FF00] text-[#070A07] shadow-sm transition-all duration-300 hover:bg-white ${
                 desktopExpanded ? "w-full gap-3 px-4 py-2.5" : "h-9 w-9 justify-center"
               }`}
             >
               <Menu className="h-5 w-5 shrink-0" />
               <span
-                className={`whitespace-nowrap text-sm font-extrabold transition-opacity duration-200 ${
+                className={`whitespace-nowrap text-sm font-black transition-opacity duration-200 ${
                   desktopExpanded ? "opacity-100" : "opacity-0 w-0"
                 }`}
               >
@@ -110,7 +110,7 @@ export function CategoryRail() {
             </button>
           </div>
 
-          {/* Unified Category Items (Same list & icons closed and open) */}
+          {/* Unified Category Items */}
           <nav className="flex-1 overflow-y-auto overflow-x-hidden py-1 no-scrollbar">
             {SIDEBAR_CATEGORIES.map((cat) => {
               const isActive = activeFlyoutCat?.id === cat.id;
@@ -127,8 +127,8 @@ export function CategoryRail() {
                       : "justify-center py-2.5"
                   } ${
                     isActive
-                      ? "bg-[#F3F8F1] text-[#0B7A2F]"
-                      : "text-[#333333] hover:bg-[#F3F8F1] hover:text-[#0B7A2F]"
+                      ? "bg-[#172217] text-[#D9FF00]"
+                      : "text-white/85 hover:bg-[#141D14] hover:text-[#D9FF00]"
                   }`}
                 >
                   <span className="flex items-center gap-3 min-w-0">
@@ -138,7 +138,7 @@ export function CategoryRail() {
                     )}
                   </span>
                   {desktopExpanded && (
-                    <ChevronArrow className="h-3.5 w-3.5 shrink-0 text-[#888888]" />
+                    <ChevronArrow className="h-3.5 w-3.5 shrink-0 text-[#94A394]" />
                   )}
                 </Link>
               );
@@ -146,29 +146,29 @@ export function CategoryRail() {
           </nav>
 
           {/* Bottom Language Switcher Row */}
-          <div className="border-t border-[#E8E8E8] p-2.5">
+          <div className="border-t border-[#1E2A1E] p-2.5">
             <button
               type="button"
               onClick={toggleLocale}
               title={locale === "en" ? "Switch to Arabic" : "التبديل للإنجليزية"}
-              className={`flex w-full items-center rounded-xl py-2 text-[13px] font-semibold text-[#333333] transition hover:bg-[#F3F8F1] hover:text-[#0B7A2F] ${
+              className={`flex w-full items-center rounded-xl py-2 text-[13px] font-semibold text-white/85 transition hover:bg-[#141D14] hover:text-[#D9FF00] ${
                 desktopExpanded ? "justify-between px-2.5" : "justify-center"
               }`}
             >
               <span className="flex items-center gap-3">
-                <Globe className="h-5 w-5 shrink-0 text-[#0B7A2F]" />
+                <Globe className="h-5 w-5 shrink-0 text-[#D9FF00]" />
                 {desktopExpanded && (
                   <span>{locale === "en" ? "English" : "العربية"}</span>
                 )}
               </span>
-              {desktopExpanded && <ChevronArrow className="h-3.5 w-3.5 text-[#888888]" />}
+              {desktopExpanded && <ChevronArrow className="h-3.5 w-3.5 text-[#94A394]" />}
             </button>
           </div>
         </aside>
 
-        {/* Dynamic Megamenu Flyout Panel (opens on category hover like mfsupps.com) */}
+        {/* Dark Obsidian 420px Dynamic Megamenu Flyout Panel */}
         <div
-          className={`h-full overflow-y-auto border-e border-[#E8E8E8] bg-white shadow-2xl transition-all duration-250 ease-out ${
+          className={`h-full overflow-y-auto border-e border-[#1E2A1E] bg-[#111611] text-white shadow-2xl transition-all duration-250 ease-out ${
             activeFlyoutCat
               ? "w-[420px] opacity-100 translate-x-0 pointer-events-auto"
               : "w-0 opacity-0 pointer-events-none overflow-hidden"
@@ -176,21 +176,19 @@ export function CategoryRail() {
         >
           {activeFlyoutCat && (
             <div className="w-[420px] p-6 space-y-6">
-              {/* Category Header */}
               <div className="flex items-center justify-between">
-                <h4 className="text-lg font-extrabold text-[#151515]">
+                <h4 className="text-lg font-extrabold text-white">
                   {activeFlyoutCat.name[locale]}
                 </h4>
                 <Link
                   href={getCategoryHref(activeFlyoutCat)}
                   onClick={closeDesktopSidebar}
-                  className="text-xs font-extrabold text-[#0B7A2F] hover:underline"
+                  className="text-xs font-extrabold text-[#D9FF00] hover:underline"
                 >
                   {locale === "ar" ? "عرض الكل" : "View all"} ({activeFlyoutCat.count})
                 </Link>
               </div>
 
-              {/* Subcategory Chips (Dynamic) */}
               {activeFlyoutCat.subcategories && activeFlyoutCat.subcategories.length > 0 && (
                 <div className="flex flex-wrap gap-2">
                   {activeFlyoutCat.subcategories.map((sub) => (
@@ -198,7 +196,7 @@ export function CategoryRail() {
                       key={sub.label.en}
                       href={getCategoryHref(activeFlyoutCat)}
                       onClick={closeDesktopSidebar}
-                      className="rounded-lg border border-[#E8E8E8] bg-white px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-[#151515] transition hover:border-[#0B7A2F] hover:bg-[#F3F8F1] hover:text-[#0B7A2F]"
+                      className="rounded-lg border border-[#243424] bg-[#0B100B] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white/90 transition hover:border-[#D9FF00] hover:text-[#D9FF00]"
                     >
                       {sub.label[locale]}
                     </Link>
@@ -206,16 +204,15 @@ export function CategoryRail() {
                 </div>
               )}
 
-              {/* Promo Banner Card */}
-              <div className="flex items-center justify-between gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-[#F3F8F1] to-[#E2F3DC] p-4 border border-[#0B7A2F]/15">
+              <div className="flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#243424] bg-gradient-to-r from-[#0B3D1C]/60 to-[#141E14] p-4">
                 <div className="space-y-2.5">
-                  <p className="text-sm font-extrabold leading-snug text-[#0B3D1C]">
+                  <p className="text-sm font-extrabold leading-snug text-white">
                     {activeFlyoutCat.promoTitle?.[locale] ?? activeFlyoutCat.name[locale]}
                   </p>
                   <Link
                     href={getCategoryHref(activeFlyoutCat)}
                     onClick={closeDesktopSidebar}
-                    className="inline-block rounded-lg bg-white px-3.5 py-1.5 text-xs font-extrabold text-[#0B3D1C] shadow-sm transition hover:bg-[#0B7A2F] hover:text-white"
+                    className="inline-block rounded-lg bg-[#D9FF00] px-3.5 py-1.5 text-xs font-black text-[#070A07] shadow-sm transition hover:bg-white"
                   >
                     {locale === "ar" ? "تسوق الآن" : "To Shop"}
                   </Link>
@@ -223,13 +220,12 @@ export function CategoryRail() {
                 <img
                   src={activeFlyoutCat.image}
                   alt={activeFlyoutCat.name[locale]}
-                  className="h-24 w-24 shrink-0 object-contain"
+                  className="h-24 w-24 shrink-0 object-contain drop-shadow-md"
                 />
               </div>
 
-              {/* Best Sellers in This Category */}
               <div>
-                <h4 className="mb-3 text-base font-extrabold text-[#151515]">
+                <h4 className="mb-3 text-base font-extrabold text-white">
                   {locale === "ar" ? "الأكثر مبيعاً" : "Best Sellers"}
                 </h4>
                 <div className="grid grid-cols-2 gap-3">
@@ -239,9 +235,9 @@ export function CategoryRail() {
                     return (
                       <div
                         key={prod.id}
-                        className="group relative flex flex-col rounded-xl border border-[#E8E8E8] bg-white p-2.5 transition hover:border-[#0B7A2F]"
+                        className="group relative flex flex-col rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5 transition hover:border-[#D9FF00]"
                       >
-                        <div className="relative mb-2 aspect-square rounded-lg bg-[#F8FAF7] p-2">
+                        <div className="relative mb-2 aspect-square rounded-lg bg-[#161F16] p-2">
                           <Link
                             href={`/product/${prod.slug}`}
                             onClick={closeDesktopSidebar}
@@ -254,7 +250,7 @@ export function CategoryRail() {
                             />
                           </Link>
                           {prod.discountPercent && (
-                            <span className="absolute start-1.5 top-1.5 rounded-full bg-[#24D800] px-2 py-0.5 text-[10px] font-extrabold text-[#0B3D1C]">
+                            <span className="absolute start-1.5 top-1.5 rounded-full bg-[#D9FF00] px-2 py-0.5 text-[10px] font-black text-[#070A07]">
                               -{prod.discountPercent}%
                             </span>
                           )}
@@ -262,8 +258,8 @@ export function CategoryRail() {
                             type="button"
                             onClick={() => toggleWishlist(prod.id)}
                             aria-label={t.addToWishlist}
-                            className={`absolute end-1.5 top-1.5 rounded-full bg-white p-1 shadow-sm ${
-                              wished ? "text-red-500" : "text-[#888888]"
+                            className={`absolute end-1.5 top-1.5 rounded-full bg-[#111611] p-1 shadow-sm ${
+                              wished ? "text-red-500" : "text-[#94A394]"
                             }`}
                           >
                             <Heart className={`h-3 w-3 ${wished ? "fill-current" : ""}`} />
@@ -272,18 +268,18 @@ export function CategoryRail() {
                         <Link
                           href={`/product/${prod.slug}`}
                           onClick={closeDesktopSidebar}
-                          className="line-clamp-2 text-[11px] font-bold text-[#151515] hover:text-[#0B7A2F]"
+                          className="line-clamp-2 text-[11px] font-bold text-white hover:text-[#D9FF00]"
                         >
                           {prod.name[locale]}
                         </Link>
-                        <p className="mt-0.5 text-[10px] text-[#888888]">{prod.brandName}</p>
+                        <p className="mt-0.5 text-[10px] text-[#94A394]">{prod.brandName}</p>
                         <div className="mt-1 flex flex-wrap items-baseline gap-1.5">
                           {prod.salePrice && (
-                            <span className="text-[10px] text-[#888888] line-through">
+                            <span className="text-[10px] text-[#94A394] line-through">
                               {formatEGP(prod.price, locale)}
                             </span>
                           )}
-                          <span className="text-xs font-extrabold text-[#0B7A2F]">
+                          <span className="text-xs font-extrabold text-[#D9FF00]">
                             {formatEGP(price, locale)}
                           </span>
                         </div>
@@ -297,7 +293,7 @@ export function CategoryRail() {
         </div>
       </div>
 
-      {/* Mobile & Tablet Slide-In Drawer (Matches mfsupps.com CATEGORIES / MENU tabs + smooth slide transition) */}
+      {/* Dark Obsidian Mobile & Tablet Slide-In Drawer */}
       <div
         className={`fixed inset-0 z-50 lg:hidden transition-opacity duration-300 ${
           isMobileMenuOpen
@@ -306,11 +302,11 @@ export function CategoryRail() {
         }`}
       >
         <div
-          className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
+          className="fixed inset-0 bg-black/70 backdrop-blur-[2px]"
           onClick={() => setMobileMenuOpen(false)}
         />
         <div
-          className={`fixed top-0 bottom-0 start-0 z-10 flex w-[85vw] max-w-[330px] flex-col bg-white shadow-2xl transition-transform duration-300 ease-out ${
+          className={`fixed top-0 bottom-0 start-0 z-10 flex w-[85vw] max-w-[330px] flex-col border-e border-[#1E2A1E] bg-[#0B0F0B] text-white shadow-2xl transition-transform duration-300 ease-out ${
             isMobileMenuOpen
               ? "translate-x-0"
               : dir === "rtl"
@@ -318,15 +314,15 @@ export function CategoryRail() {
               : "-translate-x-full"
           }`}
         >
-          {/* Top 2 Tabs: CATEGORIES | MENU + Close */}
-          <div className="grid grid-cols-2 border-b border-[#E8E8E8] bg-[#F4F4F4] relative">
+          {/* Top 2 Tabs: CATEGORIES | MENU */}
+          <div className="grid grid-cols-2 border-b border-[#1E2A1E] bg-[#111611] relative">
             <button
               type="button"
               onClick={() => setMobileTab("categories")}
               className={`py-3.5 text-xs font-extrabold uppercase tracking-wider transition ${
                 mobileTab === "categories"
-                  ? "border-b-2 border-[#0B7A2F] bg-white text-[#151515]"
-                  : "text-[#888888]"
+                  ? "border-b-2 border-[#D9FF00] bg-[#0B0F0B] text-[#D9FF00]"
+                  : "text-[#94A394]"
               }`}
             >
               {locale === "ar" ? "الأقسام" : "CATEGORIES"}
@@ -336,8 +332,8 @@ export function CategoryRail() {
               onClick={() => setMobileTab("menu")}
               className={`py-3.5 text-xs font-extrabold uppercase tracking-wider transition ${
                 mobileTab === "menu"
-                  ? "border-b-2 border-[#0B7A2F] bg-white text-[#151515]"
-                  : "text-[#888888]"
+                  ? "border-b-2 border-[#D9FF00] bg-[#0B0F0B] text-[#D9FF00]"
+                  : "text-[#94A394]"
               }`}
             >
               {locale === "ar" ? "القائمة" : "MENU"}
@@ -346,14 +342,13 @@ export function CategoryRail() {
               type="button"
               onClick={() => setMobileMenuOpen(false)}
               aria-label="Close drawer"
-              className="absolute end-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#888888] hover:text-[#151515]"
+              className="absolute end-2 top-1/2 -translate-y-1/2 rounded-full p-1 text-[#94A394] hover:text-white"
             >
               <X className="h-4 w-4" />
             </button>
           </div>
 
-          {/* Drawer Scrollable Content */}
-          <div className="flex-1 overflow-y-auto divide-y divide-[#F0F0F0]">
+          <div className="flex-1 overflow-y-auto divide-y divide-[#1A241A]">
             {mobileTab === "categories" ? (
               <>
                 {SIDEBAR_CATEGORIES.map((cat) => {
@@ -365,7 +360,7 @@ export function CategoryRail() {
                           href={getCategoryHref(cat)}
                           onClick={() => setMobileMenuOpen(false)}
                           className={`flex flex-1 items-center gap-3 px-4 py-3 text-xs font-semibold transition ${
-                            isOpen ? "text-[#0B7A2F]" : "text-[#222222]"
+                            isOpen ? "text-[#D9FF00]" : "text-white/90"
                           }`}
                         >
                           <CategoryGraphic category={cat} locale={locale} size="sm" />
@@ -379,7 +374,7 @@ export function CategoryRail() {
                             )
                           }
                           aria-label="Expand subcategories"
-                          className="border-s border-[#F0F0F0] px-4 py-3 text-[#888888] hover:text-[#0B7A2F]"
+                          className="border-s border-[#1A241A] px-4 py-3 text-[#94A394] hover:text-[#D9FF00]"
                         >
                           {isOpen ? (
                             <ChevronDown className="h-4 w-4" />
@@ -389,9 +384,8 @@ export function CategoryRail() {
                         </button>
                       </div>
 
-                      {/* Dynamic Submenu Accordion inside Mobile Drawer */}
                       <div
-                        className={`overflow-hidden bg-[#F8FAF7] transition-all duration-250 ease-out ${
+                        className={`overflow-hidden bg-[#111611] transition-all duration-250 ease-out ${
                           isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
                         }`}
                       >
@@ -401,7 +395,7 @@ export function CategoryRail() {
                               key={sub.label.en}
                               href={getCategoryHref(cat)}
                               onClick={() => setMobileMenuOpen(false)}
-                              className="block rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#464646] hover:bg-white hover:text-[#0B7A2F]"
+                              className="block rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#94A394] hover:bg-[#192419] hover:text-[#D9FF00]"
                             >
                               • {sub.label[locale]}
                             </Link>
@@ -409,7 +403,7 @@ export function CategoryRail() {
                           <Link
                             href={getCategoryHref(cat)}
                             onClick={() => setMobileMenuOpen(false)}
-                            className="mt-1 inline-block text-[11px] font-extrabold text-[#0B7A2F] underline"
+                            className="mt-1 inline-block text-[11px] font-extrabold text-[#D9FF00] underline"
                           >
                             {locale === "ar" ? "تصفح القسم" : "Shop All"} ({cat.count})
                           </Link>
@@ -419,17 +413,16 @@ export function CategoryRail() {
                   );
                 })}
 
-                {/* Language Switcher Row */}
                 <button
                   type="button"
                   onClick={toggleLocale}
-                  className="flex w-full items-center justify-between px-4 py-3.5 text-xs font-semibold text-[#222222] hover:bg-[#F3F8F1]"
+                  className="flex w-full items-center justify-between px-4 py-3.5 text-xs font-semibold text-white/90 hover:bg-[#141D14]"
                 >
                   <span className="flex items-center gap-3">
-                    <Globe className="h-4 w-4 text-[#0B7A2F]" />
+                    <Globe className="h-4 w-4 text-[#D9FF00]" />
                     <span>{locale === "en" ? "English → العربية" : "العربية → English"}</span>
                   </span>
-                  <ChevronArrow className="h-4 w-4 text-[#888888]" />
+                  <ChevronArrow className="h-4 w-4 text-[#94A394]" />
                 </button>
               </>
             ) : (
@@ -442,7 +435,7 @@ export function CategoryRail() {
                         <Link
                           href={item.href}
                           onClick={() => setMobileMenuOpen(false)}
-                          className="flex-1 px-4 py-3.5 text-xs font-bold text-[#222222] hover:text-[#0B7A2F]"
+                          className="flex-1 px-4 py-3.5 text-xs font-bold text-white/90 hover:text-[#D9FF00]"
                         >
                           {item.label[locale]}
                         </Link>
@@ -453,7 +446,7 @@ export function CategoryRail() {
                               prev === item.id ? null : item.id
                             )
                           }
-                          className="border-s border-[#F0F0F0] px-4 py-3.5 text-[#888888]"
+                          className="border-s border-[#1A241A] px-4 py-3.5 text-[#94A394]"
                           aria-label="Expand menu item"
                         >
                           {isOpen ? (
@@ -464,12 +457,12 @@ export function CategoryRail() {
                         </button>
                       </div>
                       <div
-                        className={`overflow-hidden bg-[#F8FAF7] transition-all duration-250 ${
+                        className={`overflow-hidden bg-[#111611] transition-all duration-250 ${
                           isOpen ? "max-h-72 opacity-100" : "max-h-0 opacity-0"
                         }`}
                       >
                         <div className="space-y-1 px-4 py-2.5">
-                          <p className="mb-1 text-[11px] text-[#888888]">
+                          <p className="mb-1 text-[11px] text-[#94A394]">
                             {item.summary[locale]}
                           </p>
                           {item.subLinks.map((sub) => (
@@ -477,7 +470,7 @@ export function CategoryRail() {
                               key={sub.label.en}
                               href={sub.href}
                               onClick={() => setMobileMenuOpen(false)}
-                              className="block rounded-lg px-2 py-1 text-[11px] font-bold text-[#0B3D1C] hover:bg-white"
+                              className="block rounded-lg px-2 py-1 text-[11px] font-bold text-[#D9FF00] hover:bg-[#192419]"
                             >
                               → {sub.label[locale]}
                             </Link>
@@ -491,13 +484,13 @@ export function CategoryRail() {
                 <Link
                   href="/wishlist"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-4 py-3.5 text-xs font-bold text-[#222222]"
+                  className="flex items-center justify-between px-4 py-3.5 text-xs font-bold text-white/90"
                 >
                   <span className="flex items-center gap-2.5">
-                    <Heart className="h-4 w-4 text-[#0B7A2F]" />
+                    <Heart className="h-4 w-4 text-[#D9FF00]" />
                     <span>{t.wishlist}</span>
                   </span>
-                  <span className="rounded-full bg-[#F3F8F1] px-2 py-0.5 text-[11px] font-extrabold text-[#0B7A2F]">
+                  <span className="rounded-full bg-[#172217] px-2 py-0.5 text-[11px] font-extrabold text-[#D9FF00]">
                     {wishlist.length}
                   </span>
                 </Link>
@@ -505,13 +498,13 @@ export function CategoryRail() {
                 <Link
                   href="/compare"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="flex items-center justify-between px-4 py-3.5 text-xs font-bold text-[#222222]"
+                  className="flex items-center justify-between px-4 py-3.5 text-xs font-bold text-white/90"
                 >
                   <span className="flex items-center gap-2.5">
-                    <ArrowLeftRight className="h-4 w-4 text-[#0B7A2F]" />
+                    <ArrowLeftRight className="h-4 w-4 text-[#D9FF00]" />
                     <span>{t.compare}</span>
                   </span>
-                  <span className="rounded-full bg-[#F3F8F1] px-2 py-0.5 text-[11px] font-extrabold text-[#0B7A2F]">
+                  <span className="rounded-full bg-[#172217] px-2 py-0.5 text-[11px] font-extrabold text-[#D9FF00]">
                     {compareList.length}
                   </span>
                 </Link>
@@ -522,9 +515,9 @@ export function CategoryRail() {
                     setMobileMenuOpen(false);
                     setAccountDrawerOpen(true);
                   }}
-                  className="flex w-full items-center gap-2.5 px-4 py-3.5 text-xs font-bold text-[#222222]"
+                  className="flex w-full items-center gap-2.5 px-4 py-3.5 text-xs font-bold text-white/90"
                 >
-                  <User className="h-4 w-4 text-[#0B7A2F]" />
+                  <User className="h-4 w-4 text-[#D9FF00]" />
                   <span>{t.myAccount}</span>
                 </button>
               </>

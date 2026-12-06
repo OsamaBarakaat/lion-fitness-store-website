@@ -37,8 +37,6 @@ export function ProductDetailClient({ product }: { product: Product }) {
   const router = useRouter();
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
-  // For supplements with multiple flavors, start unselected (blurred nutrition facts like mfsupps.com),
-  // or auto-select if single variant
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(
     product.variants.length === 1 ? product.variants[0].id : null
   );
@@ -69,9 +67,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
   const handleAddToCart = (redirectCheckout = false) => {
     const fallbackVariant = selectedVariant ?? product.variants.find((v) => v.stock > 0);
-    if (product.variants.length > 1 && !selectedVariant) {
-      // Auto-focus first available variant if user clicks Add without picking
-      if (fallbackVariant) setSelectedVariantId(fallbackVariant.id);
+    if (product.variants.length > 1 && !selectedVariant && fallbackVariant) {
+      setSelectedVariantId(fallbackVariant.id);
     }
     const chosen = selectedVariant ?? fallbackVariant;
     addToCart({
@@ -111,10 +108,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
   };
 
   const relatedProducts = PRODUCTS.filter(
-    (p) => p.id !== product.id && (p.vertical === product.vertical || p.categorySlug === product.categorySlug)
+    (p) =>
+      p.id !== product.id &&
+      (p.vertical === product.vertical || p.categorySlug === product.categorySlug)
   ).slice(0, 4);
 
-  // Active nutrition / macros / equipment specs
   const activeNutrition =
     selectedVariant?.nutritionFacts ??
     product.variants[0]?.nutritionFacts ??
@@ -132,28 +130,28 @@ export function ProductDetailClient({ product }: { product: Product }) {
   return (
     <div className="mx-auto max-w-[1440px] px-3 py-6 sm:px-6 lg:px-8">
       {/* Breadcrumbs */}
-      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#888888]">
-        <Link href="/" className="hover:text-[#0B7A2F]">
+      <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#94A394]">
+        <Link href="/" className="hover:text-[#D9FF00]">
           {locale === "ar" ? "الرئيسية" : "Home"}
         </Link>
         <span>»</span>
-        <Link href="/shop" className="hover:text-[#0B7A2F]">
+        <Link href="/shop" className="hover:text-[#D9FF00]">
           {t.navShop}
         </Link>
         <span>»</span>
         <Link
           href={`/shop?category=${product.categorySlug}`}
-          className="hover:text-[#0B7A2F]"
+          className="hover:text-[#D9FF00]"
         >
           {product.categoryName[locale]}
         </Link>
         <span>»</span>
-        <span className="font-bold text-[#151515]">{product.name[locale]}</span>
+        <span className="font-bold text-white">{product.name[locale]}</span>
       </nav>
 
-      {/* 3-Column Above-the-Fold Layout (matching mfsupps.com) */}
+      {/* 3-Column Above-the-Fold Layout */}
       <div className="grid grid-cols-1 gap-6 md:grid-cols-12">
-        {/* Column 1: Gallery Slider (4 cols) */}
+        {/* Column 1: Gallery Slider */}
         <div className="md:col-span-5 lg:col-span-4">
           <div className="flex flex-col-reverse gap-3 sm:flex-row">
             <div className="flex gap-2 sm:flex-col">
@@ -162,44 +160,44 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   key={img + i}
                   type="button"
                   onClick={() => setActiveImageIdx(i)}
-                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-[#F3F8F1] p-1 transition ${
-                    activeImageIdx === i ? "border-[#0B7A2F]" : "border-[#E8E8E8]"
+                  className={`h-16 w-16 overflow-hidden rounded-xl border-2 bg-[#141D14] p-1 transition ${
+                    activeImageIdx === i ? "border-[#D9FF00]" : "border-[#243424]"
                   }`}
                 >
                   <img src={img} alt="" className="h-full w-full object-contain" />
                 </button>
               ))}
             </div>
-            <div className="relative flex-1 aspect-square overflow-hidden rounded-3xl border border-[#E8E8E8] bg-[#F3F8F1] p-6">
+            <div className="relative flex-1 aspect-square overflow-hidden rounded-3xl border border-[#243424] bg-[radial-gradient(circle_at_center,_#1E2E1E_0%,_#0B100B_80%)] p-6">
               {product.discountPercent && (
-                <span className="absolute start-4 top-4 rounded-full bg-[#24D800] px-3 py-1 text-xs font-extrabold text-[#0B3D1C] shadow-sm">
+                <span className="absolute start-4 top-4 rounded-full bg-[#D9FF00] px-3 py-1 text-xs font-black text-[#070A07] shadow-sm">
                   -{product.discountPercent}%
                 </span>
               )}
               <img
                 src={product.images[activeImageIdx]}
                 alt={product.name[locale]}
-                className="h-full w-full object-contain"
+                className="h-full w-full object-contain drop-shadow-[0_14px_26px_rgba(0,0,0,0.75)]"
               />
             </div>
           </div>
         </div>
 
-        {/* Column 2: Core Buy Box (5 cols) */}
+        {/* Column 2: Core Buy Box */}
         <div className="space-y-4 md:col-span-7 lg:col-span-5">
           <div className="flex items-center justify-between text-xs">
             <Link
               href={`/shop?brand=${product.brandSlug}`}
-              className="rounded-full bg-[#F3F8F1] px-3 py-1 font-extrabold text-[#0B7A2F]"
+              className="rounded-full bg-[#172217] px-3 py-1 font-extrabold text-[#D9FF00] border border-[#243424]"
             >
               {product.brandName}
             </Link>
-            <span className="text-[#888888]">
-              {t.sku}: <strong className="text-[#151515]">{displaySku}</strong>
+            <span className="text-[#94A394]">
+              {t.sku}: <strong className="text-white">{displaySku}</strong>
             </span>
           </div>
 
-          <h1 className="text-xl sm:text-2xl font-extrabold leading-snug text-[#151515]">
+          <h1 className="text-xl sm:text-2xl font-black leading-snug text-white">
             {product.name[locale]}
           </h1>
 
@@ -211,14 +209,14 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   key={i}
                   className={`h-4 w-4 ${
                     i < Math.round(product.rating)
-                      ? "fill-amber-400 text-amber-400"
-                      : "text-[#E8E8E8]"
+                      ? "fill-[#D9FF00] text-[#D9FF00]"
+                      : "text-[#243424]"
                   }`}
                 />
               ))}
             </div>
-            <span className="font-bold text-[#151515]">{product.rating.toFixed(1)}</span>
-            <span className="text-[#888888]">
+            <span className="font-bold text-white">{product.rating.toFixed(1)}</span>
+            <span className="text-[#94A394]">
               ({localReviews.length} {locale === "ar" ? "تقييم" : "reviews"})
             </span>
           </div>
@@ -226,22 +224,22 @@ export function ProductDetailClient({ product }: { product: Product }) {
           {/* Price */}
           <div className="flex items-baseline gap-3">
             {displayOriginalPrice > displayPrice && (
-              <span className="text-base text-[#888888] line-through">
+              <span className="text-base text-[#6B7A6B] line-through">
                 {formatEGP(displayOriginalPrice, locale)}
               </span>
             )}
-            <span className="text-2xl sm:text-3xl font-black text-[#0B7A2F]">
+            <span className="text-2xl sm:text-3xl font-black text-[#D9FF00]">
               {formatEGP(displayPrice, locale)}
             </span>
           </div>
 
-          <p className="text-sm leading-relaxed text-[#464646]">
+          <p className="text-sm leading-relaxed text-[#B5C2B5]">
             {product.shortDescription[locale]}
           </p>
 
           {/* Payment Methods Strip */}
-          <div className="rounded-xl border border-[#E8E8E8] bg-[#F4F4F4] p-3">
-            <p className="mb-2 text-[11px] font-bold uppercase text-[#888888]">
+          <div className="rounded-xl border border-[#243424] bg-[#111611] p-3">
+            <p className="mb-2 text-[11px] font-bold uppercase text-[#94A394]">
               {locale === "ar" ? "طرق الدفع والتقسيط المتاحة:" : "Payment Methods & 0% Installments:"}
             </p>
             <div className="flex flex-wrap gap-1.5">
@@ -249,7 +247,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 (pm) => (
                   <span
                     key={pm}
-                    className="rounded border border-[#E8E8E8] bg-white px-2 py-0.5 text-[10px] font-extrabold text-[#0B3D1C]"
+                    className="rounded border border-[#243424] bg-[#0B100B] px-2 py-0.5 text-[10px] font-extrabold text-white"
                   >
                     {pm}
                   </span>
@@ -262,7 +260,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
           {product.variants.length > 0 && (
             <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-extrabold text-[#151515]">
+                <span className="font-extrabold text-white">
                   {product.vertical === "healthy_meals"
                     ? locale === "ar"
                       ? "حجم الوجبة:"
@@ -274,7 +272,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                     : locale === "ar"
                     ? "النكهة / الحجم:"
                     : "Flavor / Option:"}{" "}
-                  <span className="text-[#0B7A2F]">
+                  <span className="text-[#D9FF00]">
                     {selectedVariant ? selectedVariant.label[locale] : ""}
                   </span>
                 </span>
@@ -282,7 +280,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <button
                     type="button"
                     onClick={() => setSelectedVariantId(null)}
-                    className="text-xs font-bold text-[#888888] underline hover:text-red-600"
+                    className="text-xs font-bold text-[#94A394] underline hover:text-red-400"
                   >
                     {t.clearSelection}
                   </button>
@@ -300,15 +298,15 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       onClick={() => setSelectedVariantId(variant.id)}
                       className={`flex items-center gap-2 rounded-full border px-3.5 py-2 text-xs font-bold transition ${
                         out
-                          ? "cursor-not-allowed border-[#E8E8E8] bg-[#F4F4F4] text-[#888888] line-through opacity-60"
+                          ? "cursor-not-allowed border-[#1E2A1E] bg-[#0D120D] text-[#556655] line-through opacity-50"
                           : active
-                          ? "border-[#0B7A2F] bg-[#0B3D1C] text-white shadow-sm"
-                          : "border-[#E8E8E8] bg-white text-[#151515] hover:border-[#0B7A2F]"
+                          ? "border-[#D9FF00] bg-[#D9FF00] text-[#070A07] shadow-sm"
+                          : "border-[#243424] bg-[#111611] text-white hover:border-[#D9FF00]"
                       }`}
                     >
                       {variant.swatchColor && (
                         <span
-                          className="h-3 w-3 rounded-full border border-black/15"
+                          className="h-3 w-3 rounded-full border border-white/25"
                           style={{ backgroundColor: variant.swatchColor }}
                         />
                       )}
@@ -323,30 +321,30 @@ export function ProductDetailClient({ product }: { product: Product }) {
           {/* Stock Status */}
           <div className="flex items-center gap-2 text-xs font-bold">
             {currentStock > 0 ? (
-              <span className="inline-flex items-center gap-1 text-[#0B7A2F]">
+              <span className="inline-flex items-center gap-1 text-[#24D800]">
                 <Check className="h-4 w-4" />
                 {t.inStock} ({currentStock})
               </span>
             ) : (
-              <span className="text-red-600">{t.outOfStock}</span>
+              <span className="text-red-400">{t.outOfStock}</span>
             )}
           </div>
 
           {/* Quantity + Add to Cart + Buy Now */}
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <div className="flex items-center rounded-full border border-[#E8E8E8] bg-[#F4F4F4] px-2 py-1">
+            <div className="flex items-center rounded-full border border-[#243424] bg-[#111611] px-2 py-1">
               <button
                 type="button"
                 onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                className="p-2 text-[#151515] hover:text-[#0B7A2F]"
+                className="p-2 text-white hover:text-[#D9FF00]"
               >
                 <Minus className="h-3.5 w-3.5" />
               </button>
-              <span className="w-8 text-center text-sm font-extrabold">{quantity}</span>
+              <span className="w-8 text-center text-sm font-extrabold text-white">{quantity}</span>
               <button
                 type="button"
                 onClick={() => setQuantity((q) => q + 1)}
-                className="p-2 text-[#151515] hover:text-[#0B7A2F]"
+                className="p-2 text-white hover:text-[#D9FF00]"
               >
                 <Plus className="h-3.5 w-3.5" />
               </button>
@@ -356,7 +354,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               type="button"
               disabled={currentStock <= 0}
               onClick={() => handleAddToCart(false)}
-              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#0B7A2F] px-6 py-3 text-sm font-extrabold text-white shadow-md transition hover:bg-[#0B3D1C] disabled:opacity-50"
+              className="flex flex-1 items-center justify-center gap-2 rounded-full bg-[#D9FF00] px-6 py-3 text-sm font-black text-[#070A07] shadow-md transition hover:bg-white disabled:opacity-50"
             >
               <ShoppingCart className="h-4 w-4" />
               <span>{t.addToCart}</span>
@@ -366,31 +364,31 @@ export function ProductDetailClient({ product }: { product: Product }) {
               type="button"
               disabled={currentStock <= 0}
               onClick={() => handleAddToCart(true)}
-              className="flex items-center justify-center gap-1.5 rounded-full bg-[#151515] px-5 py-3 text-sm font-extrabold text-white transition hover:bg-[#0B3D1C] disabled:opacity-50"
+              className="flex items-center justify-center gap-1.5 rounded-full border border-[#243424] bg-[#111611] px-5 py-3 text-sm font-extrabold text-white transition hover:border-[#D9FF00] hover:text-[#D9FF00] disabled:opacity-50"
             >
-              <Zap className="h-4 w-4 text-[#24D800]" />
+              <Zap className="h-4 w-4 text-[#D9FF00]" />
               <span>{t.buyNow}</span>
             </button>
           </div>
 
-          {/* Full-width bright-green Check Availability In Stores */}
+          {/* Check Availability In Stores */}
           <button
             type="button"
             onClick={() => setStoreModalOpen(true)}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#24D800] py-3 text-xs sm:text-sm font-extrabold text-[#0B3D1C] shadow-sm transition hover:bg-[#0B7A2F] hover:text-white"
+            className="flex w-full items-center justify-center gap-2 rounded-full border border-[#0B7A2F] bg-[#0B3D1C] py-3 text-xs sm:text-sm font-extrabold text-[#D9FF00] shadow-sm transition hover:bg-[#0B7A2F] hover:text-white"
           >
             <MapPin className="h-4 w-4" />
             <span>{t.checkStoreAvailability}</span>
           </button>
 
           {/* Wishlist, Compare & Share */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#E8E8E8] pt-3 text-xs font-bold text-[#464646]">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[#1E2A1E] pt-3 text-xs font-bold text-[#94A394]">
             <div className="flex items-center gap-4">
               <button
                 type="button"
                 onClick={() => toggleWishlist(product.id)}
                 className={`inline-flex items-center gap-1.5 ${
-                  wishlisted ? "text-red-600" : "hover:text-[#0B7A2F]"
+                  wishlisted ? "text-red-400" : "hover:text-[#D9FF00]"
                 }`}
               >
                 <Heart className={`h-4 w-4 ${wishlisted ? "fill-current" : ""}`} />
@@ -400,7 +398,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 type="button"
                 onClick={() => toggleCompare(product.id)}
                 className={`inline-flex items-center gap-1.5 ${
-                  compared ? "text-[#0B7A2F]" : "hover:text-[#0B7A2F]"
+                  compared ? "text-[#D9FF00]" : "hover:text-[#D9FF00]"
                 }`}
               >
                 <ArrowLeftRight className="h-4 w-4" />
@@ -414,7 +412,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   navigator.share({ title: product.name[locale], url: window.location.href }).catch(() => {});
                 }
               }}
-              className="inline-flex items-center gap-1 hover:text-[#0B7A2F]"
+              className="inline-flex items-center gap-1 hover:text-[#D9FF00]"
             >
               <Share2 className="h-4 w-4" />
               <span>{t.share}</span>
@@ -422,52 +420,52 @@ export function ProductDetailClient({ product }: { product: Product }) {
           </div>
         </div>
 
-        {/* Column 3: Interactive Nutrition Facts / Meal Macros / Equipment Specs (3 cols) */}
+        {/* Column 3: Interactive Nutrition Facts / Meal Macros / Equipment Specs */}
         <div className="md:col-span-12 lg:col-span-3">
           {product.vertical === "supplements" && activeNutrition && (
-            <div className="relative overflow-hidden rounded-3xl border-2 border-[#151515] bg-white p-5 shadow-sm">
-              <div className="border-b-4 border-[#151515] pb-2">
-                <h2 className="text-xl font-black uppercase text-[#151515]">
+            <div className="relative overflow-hidden rounded-3xl border border-[#243424] bg-[#111611] p-5 shadow-lg">
+              <div className="border-b-2 border-[#D9FF00] pb-2">
+                <h2 className="text-xl font-black uppercase text-white">
                   {t.nutritionFactsTitle}
                 </h2>
-                <p className="text-xs font-bold text-[#464646]">
+                <p className="text-xs font-bold text-[#94A394]">
                   {t.servingSize}: {activeNutrition.servingSize}
                 </p>
-                <p className="text-xs font-bold text-[#0B7A2F]">
+                <p className="text-xs font-bold text-[#D9FF00]">
                   {t.servingsPerContainer}: {activeNutrition.servingsPerContainer}
                 </p>
               </div>
 
               <div className={`mt-3 transition duration-300 ${isNutritionBlurred ? "blur-sm select-none" : ""}`}>
-                <div className="grid grid-cols-12 border-b-2 border-[#151515] pb-1 text-[10px] font-extrabold uppercase text-[#151515]">
+                <div className="grid grid-cols-12 border-b border-[#243424] pb-1 text-[10px] font-extrabold uppercase text-[#94A394]">
                   <span className="col-span-6">{locale === "ar" ? "العنصر" : "Nutrient"}</span>
                   <span className="col-span-3 text-end">{t.per100g}</span>
                   <span className="col-span-3 text-end">{t.perServing}</span>
                 </div>
-                <div className="divide-y divide-[#E8E8E8]">
+                <div className="divide-y divide-[#1E2A1E]">
                   {activeNutrition.rows.map((row, idx) => (
                     <div key={idx} className="grid grid-cols-12 py-1.5 text-[11px]">
-                      <span className="col-span-6 font-bold text-[#151515]">
+                      <span className="col-span-6 font-bold text-white">
                         {row.nutrient[locale]}
                       </span>
-                      <span className="col-span-3 text-end text-[#464646]">
+                      <span className="col-span-3 text-end text-[#94A394]">
                         {row.per100g}
                       </span>
-                      <span className="col-span-3 text-end font-extrabold text-[#0B7A2F]">
+                      <span className="col-span-3 text-end font-extrabold text-[#D9FF00]">
                         {row.perServing}
                       </span>
                     </div>
                   ))}
                 </div>
-                <div className="mt-3 border-t-2 border-[#151515] pt-2 text-[11px] leading-relaxed text-[#464646]">
-                  <strong className="text-[#151515]">{t.ingredients}: </strong>
+                <div className="mt-3 border-t border-[#243424] pt-2 text-[11px] leading-relaxed text-[#94A394]">
+                  <strong className="text-white">{t.ingredients}: </strong>
                   {activeNutrition.ingredients[locale]}
                 </div>
               </div>
 
               {isNutritionBlurred && (
-                <div className="absolute inset-0 flex items-center justify-center bg-white/60 p-4 text-center backdrop-blur-[2px]">
-                  <div className="rounded-2xl bg-[#0B3D1C] p-4 text-xs font-bold text-white shadow-xl">
+                <div className="absolute inset-0 flex items-center justify-center bg-[#070A07]/70 p-4 text-center backdrop-blur-[2px]">
+                  <div className="rounded-2xl border border-[#D9FF00]/40 bg-[#0B100B] p-4 text-xs font-bold text-[#D9FF00] shadow-xl">
                     {t.chooseVariantForNutrition}
                   </div>
                 </div>
@@ -476,47 +474,47 @@ export function ProductDetailClient({ product }: { product: Product }) {
           )}
 
           {product.vertical === "healthy_meals" && activeMacros && (
-            <div className="rounded-3xl border-2 border-[#0B7A2F] bg-[#F3F8F1] p-5 shadow-sm">
-              <div className="mb-3 border-b border-[#0B7A2F]/25 pb-2">
-                <span className="inline-block rounded-full bg-[#24D800] px-2.5 py-0.5 text-[10px] font-extrabold text-[#0B3D1C]">
+            <div className="rounded-3xl border border-[#243424] bg-[#111611] p-5 shadow-lg">
+              <div className="mb-3 border-b border-[#243424] pb-2">
+                <span className="inline-block rounded-full bg-[#D9FF00] px-2.5 py-0.5 text-[10px] font-black text-[#070A07]">
                   {activeMacros.portionWeight}
                 </span>
-                <h2 className="mt-1 text-lg font-black text-[#0B3D1C]">{t.macrosTitle}</h2>
+                <h2 className="mt-1 text-lg font-black text-white">{t.macrosTitle}</h2>
               </div>
 
               <div className="grid grid-cols-2 gap-2.5">
-                <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
-                  <p className="text-[11px] text-[#888888]">{t.calories}</p>
-                  <p className="text-xl font-black text-[#151515]">{activeMacros.calories} kcal</p>
+                <div className="rounded-2xl border border-[#1E2A1E] bg-[#0B100B] p-3 text-center">
+                  <p className="text-[11px] text-[#94A394]">{t.calories}</p>
+                  <p className="text-xl font-black text-white">{activeMacros.calories} kcal</p>
                 </div>
-                <div className="rounded-2xl bg-[#0B3D1C] p-3 text-center text-white shadow-sm">
-                  <p className="text-[11px] text-[#24D800]">{t.protein}</p>
+                <div className="rounded-2xl bg-[#D9FF00] p-3 text-center text-[#070A07]">
+                  <p className="text-[11px] font-bold">{t.protein}</p>
                   <p className="text-xl font-black">{activeMacros.proteinGrams}g</p>
                 </div>
-                <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
-                  <p className="text-[11px] text-[#888888]">{t.carbs}</p>
-                  <p className="text-lg font-extrabold text-[#151515]">{activeMacros.carbsGrams}g</p>
+                <div className="rounded-2xl border border-[#1E2A1E] bg-[#0B100B] p-3 text-center">
+                  <p className="text-[11px] text-[#94A394]">{t.carbs}</p>
+                  <p className="text-lg font-extrabold text-white">{activeMacros.carbsGrams}g</p>
                 </div>
-                <div className="rounded-2xl bg-white p-3 text-center shadow-sm">
-                  <p className="text-[11px] text-[#888888]">{t.fats}</p>
-                  <p className="text-lg font-extrabold text-[#151515]">{activeMacros.fatsGrams}g</p>
+                <div className="rounded-2xl border border-[#1E2A1E] bg-[#0B100B] p-3 text-center">
+                  <p className="text-[11px] text-[#94A394]">{t.fats}</p>
+                  <p className="text-lg font-extrabold text-white">{activeMacros.fatsGrams}g</p>
                 </div>
               </div>
 
-              <div className="mt-4 space-y-2 text-xs text-[#464646]">
+              <div className="mt-4 space-y-2 text-xs text-[#94A394]">
                 <p>
-                  <strong className="text-[#151515]">{t.fiber}:</strong> {activeMacros.fiberGrams}g
+                  <strong className="text-white">{t.fiber}:</strong> {activeMacros.fiberGrams}g
                 </p>
                 <p>
-                  <strong className="text-[#151515]">{t.allergens}:</strong>{" "}
+                  <strong className="text-white">{t.allergens}:</strong>{" "}
                   {activeMacros.allergens[locale]}
                 </p>
-                <p className="rounded-xl bg-white p-2.5 text-[11px]">
-                  <strong className="block text-[#0B7A2F]">{t.heatingInstructions}:</strong>
+                <p className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5 text-[11px]">
+                  <strong className="block text-[#D9FF00]">{t.heatingInstructions}:</strong>
                   {activeMacros.heatingInstructions[locale]}
                 </p>
                 <p className="text-[11px] leading-relaxed">
-                  <strong className="text-[#151515]">{t.ingredients}:</strong>{" "}
+                  <strong className="text-white">{t.ingredients}:</strong>{" "}
                   {activeMacros.ingredients[locale]}
                 </p>
               </div>
@@ -524,41 +522,41 @@ export function ProductDetailClient({ product }: { product: Product }) {
           )}
 
           {product.vertical === "equipment" && activeEquipSpecs && (
-            <div className="rounded-3xl border-2 border-[#151515] bg-[#F4F4F4] p-5 shadow-sm">
-              <div className="mb-3 flex items-center gap-2 border-b border-[#E8E8E8] pb-2">
-                <ShieldCheck className="h-5 w-5 text-[#0B7A2F]" />
-                <h2 className="text-base font-black uppercase text-[#151515]">
+            <div className="rounded-3xl border border-[#243424] bg-[#111611] p-5 shadow-lg">
+              <div className="mb-3 flex items-center gap-2 border-b border-[#243424] pb-2">
+                <ShieldCheck className="h-5 w-5 text-[#D9FF00]" />
+                <h2 className="text-base font-black uppercase text-white">
                   {t.equipmentSpecsTitle}
                 </h2>
               </div>
               <dl className="space-y-2.5 text-xs">
-                <div className="rounded-xl bg-white p-2.5">
-                  <dt className="font-bold text-[#888888]">{t.material}</dt>
-                  <dd className="font-extrabold text-[#151515]">
+                <div className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5">
+                  <dt className="font-bold text-[#94A394]">{t.material}</dt>
+                  <dd className="font-extrabold text-white">
                     {activeEquipSpecs.material[locale]}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-white p-2.5">
-                  <dt className="font-bold text-[#888888]">{t.dimensions}</dt>
-                  <dd className="font-extrabold text-[#151515]">
+                <div className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5">
+                  <dt className="font-bold text-[#94A394]">{t.dimensions}</dt>
+                  <dd className="font-extrabold text-white">
                     {activeEquipSpecs.dimensions}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-white p-2.5">
-                  <dt className="font-bold text-[#888888]">{t.weightCapacity}</dt>
-                  <dd className="font-extrabold text-[#0B7A2F]">
+                <div className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5">
+                  <dt className="font-bold text-[#94A394]">{t.weightCapacity}</dt>
+                  <dd className="font-extrabold text-[#D9FF00]">
                     {activeEquipSpecs.weightOrCapacity}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-white p-2.5">
-                  <dt className="font-bold text-[#888888]">{t.warranty}</dt>
-                  <dd className="font-extrabold text-[#151515]">
+                <div className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5">
+                  <dt className="font-bold text-[#94A394]">{t.warranty}</dt>
+                  <dd className="font-extrabold text-white">
                     {activeEquipSpecs.warranty[locale]}
                   </dd>
                 </div>
-                <div className="rounded-xl bg-white p-2.5">
-                  <dt className="font-bold text-[#888888]">{t.includedAccessories}</dt>
-                  <dd className="font-semibold text-[#464646]">
+                <div className="rounded-xl border border-[#1E2A1E] bg-[#0B100B] p-2.5">
+                  <dt className="font-bold text-[#94A394]">{t.includedAccessories}</dt>
+                  <dd className="font-semibold text-[#B5C2B5]">
                     {activeEquipSpecs.includedAccessories[locale]}
                   </dd>
                 </div>
@@ -568,21 +566,21 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </div>
       </div>
 
-      {/* Lower Details: Description, Delivery Rates & Specification Table */}
+      {/* Lower Details */}
       <div className="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="space-y-6 lg:col-span-7">
-          <div className="rounded-3xl border border-[#E8E8E8] bg-white p-6">
-            <h2 className="mb-3 text-lg font-extrabold text-[#151515]">{t.description}</h2>
-            <p className="text-sm leading-relaxed text-[#464646]">
+          <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
+            <h2 className="mb-3 text-lg font-extrabold text-white">{t.description}</h2>
+            <p className="text-sm leading-relaxed text-[#B5C2B5]">
               {product.description[locale]}
             </p>
           </div>
 
-          <div className="rounded-3xl border border-[#E8E8E8] bg-white p-6">
-            <h2 className="mb-4 text-lg font-extrabold text-[#151515]">
+          <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
+            <h2 className="mb-4 text-lg font-extrabold text-white">
               {t.specifications}
             </h2>
-            <div className="divide-y divide-[#F4F4F4] text-sm">
+            <div className="divide-y divide-[#1E2A1E] text-sm">
               {[
                 { label: locale === "ar" ? "البراند" : "Brand", value: product.brandName },
                 {
@@ -607,31 +605,31 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 },
               ].map((spec) => (
                 <div key={spec.label} className="flex justify-between py-2.5">
-                  <span className="font-bold text-[#888888]">{spec.label}</span>
-                  <span className="font-extrabold text-[#151515]">{spec.value}</span>
+                  <span className="font-bold text-[#94A394]">{spec.label}</span>
+                  <span className="font-extrabold text-white">{spec.value}</span>
                 </div>
               ))}
             </div>
           </div>
         </div>
 
-        {/* Delivery & Shipping Rates Box (exact mfsupps.com zones) */}
+        {/* Delivery & Shipping Rates Box */}
         <div className="lg:col-span-5">
-          <div className="rounded-3xl border border-[#E8E8E8] bg-[#F3F8F1] p-6">
+          <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
             <div className="mb-4 flex items-center gap-2">
-              <Truck className="h-5 w-5 text-[#0B7A2F]" />
-              <h2 className="text-lg font-extrabold text-[#0B3D1C]">
+              <Truck className="h-5 w-5 text-[#D9FF00]" />
+              <h2 className="text-lg font-extrabold text-white">
                 {t.deliveryShippingRates}
               </h2>
             </div>
-            <div className="divide-y divide-[#E8E8E8] rounded-2xl bg-white px-4">
+            <div className="divide-y divide-[#1E2A1E] rounded-2xl border border-[#1E2A1E] bg-[#0B100B] px-4">
               {SHIPPING_ZONES.map((zone) => (
                 <div key={zone.id} className="flex items-center justify-between py-3 text-xs">
                   <div>
-                    <p className="font-extrabold text-[#151515]">{zone.name[locale]}</p>
-                    <p className="text-[#888888]">{zone.eta[locale]}</p>
+                    <p className="font-extrabold text-white">{zone.name[locale]}</p>
+                    <p className="text-[#94A394]">{zone.eta[locale]}</p>
                   </div>
-                  <span className="rounded-full bg-[#F3F8F1] px-3 py-1 font-extrabold text-[#0B7A2F]">
+                  <span className="rounded-full bg-[#172217] px-3 py-1 font-extrabold text-[#D9FF00]">
                     {zone.fee === 0
                       ? locale === "ar"
                         ? "مجاني"
@@ -641,7 +639,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
                 </div>
               ))}
             </div>
-            <div className="mt-4 space-y-1 text-xs font-bold text-[#0B3D1C]">
+            <div className="mt-4 space-y-1 text-xs font-bold text-[#D9FF00]">
               <p>✓ {t.freeShippingNote}</p>
               <p>✓ {t.freeReturnsNote}</p>
             </div>
@@ -649,18 +647,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </div>
       </div>
 
-      {/* Customer Reviews Section */}
-      <section className="mt-12 rounded-3xl border border-[#E8E8E8] bg-white p-6">
-        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#E8E8E8] pb-4">
-          <h2 className="text-lg font-extrabold text-[#151515]">
+      {/* Customer Reviews */}
+      <section className="mt-12 rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-b border-[#1E2A1E] pb-4">
+          <h2 className="text-lg font-extrabold text-white">
             {t.customerReviews} ({localReviews.length})
           </h2>
-          <label className="flex items-center gap-2 text-xs font-bold text-[#464646] cursor-pointer">
+          <label className="flex items-center gap-2 text-xs font-bold text-[#94A394] cursor-pointer">
             <input
               type="checkbox"
               checked={onlyWithImages}
               onChange={(e) => setOnlyWithImages(e.target.checked)}
-              className="accent-[#0B7A2F]"
+              className="accent-[#D9FF00]"
             />
             <span>{t.onlyWithImages}</span>
           </label>
@@ -673,12 +671,12 @@ export function ProductDetailClient({ product }: { product: Product }) {
               .map((rev) => (
                 <div
                   key={rev.id}
-                  className="rounded-2xl border border-[#E8E8E8] bg-[#F4F4F4]/50 p-4"
+                  className="rounded-2xl border border-[#1E2A1E] bg-[#0B100B] p-4"
                 >
                   <div className="mb-2 flex items-center justify-between">
                     <div>
-                      <p className="text-sm font-extrabold text-[#151515]">{rev.author}</p>
-                      <p className="text-[11px] text-[#888888]">
+                      <p className="text-sm font-extrabold text-white">{rev.author}</p>
+                      <p className="text-[11px] text-[#94A394]">
                         {rev.date}
                         {rev.variantLabel ? ` • ${rev.variantLabel}` : ""}
                       </p>
@@ -687,18 +685,18 @@ export function ProductDetailClient({ product }: { product: Product }) {
                       {Array.from({ length: rev.rating }).map((_, i) => (
                         <Star
                           key={i}
-                          className="h-3.5 w-3.5 fill-amber-400 text-amber-400"
+                          className="h-3.5 w-3.5 fill-[#D9FF00] text-[#D9FF00]"
                         />
                       ))}
                     </div>
                   </div>
-                  <p className="text-xs leading-relaxed text-[#464646]">
+                  <p className="text-xs leading-relaxed text-[#B5C2B5]">
                     {rev.comment[locale]}
                   </p>
                 </div>
               ))}
             {localReviews.length === 0 && (
-              <p className="text-xs text-[#888888]">
+              <p className="text-xs text-[#94A394]">
                 {locale === "ar"
                   ? "كن أول من يضيف تقييماً لهذا المنتج!"
                   : "Be the first athlete to review this product!"}
@@ -706,12 +704,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
             )}
           </div>
 
-          {/* Write a Review Form */}
           <form
             onSubmit={handleSubmitReview}
-            className="space-y-3 rounded-2xl bg-[#F3F8F1] p-5 lg:col-span-5"
+            className="space-y-3 rounded-2xl border border-[#243424] bg-[#0B100B] p-5 lg:col-span-5"
           >
-            <h3 className="text-sm font-extrabold text-[#0B3D1C]">{t.writeReview}</h3>
+            <h3 className="text-sm font-extrabold text-[#D9FF00]">{t.writeReview}</h3>
             <div className="flex items-center gap-1">
               {[1, 2, 3, 4, 5].map((star) => (
                 <button
@@ -723,8 +720,8 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   <Star
                     className={`h-5 w-5 ${
                       star <= reviewRating
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-[#888888]"
+                        ? "fill-[#D9FF00] text-[#D9FF00]"
+                        : "text-[#243424]"
                     }`}
                   />
                 </button>
@@ -736,7 +733,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               value={reviewName}
               onChange={(e) => setReviewName(e.target.value)}
               placeholder={locale === "ar" ? "اسمك" : "Your Name"}
-              className="w-full rounded-xl border border-[#E8E8E8] bg-white px-3 py-2 text-xs focus:border-[#0B7A2F] focus:outline-none"
+              className="w-full rounded-xl border border-[#243424] bg-[#111611] px-3 py-2 text-xs text-white focus:border-[#D9FF00] focus:outline-none"
             />
             <textarea
               required
@@ -744,11 +741,11 @@ export function ProductDetailClient({ product }: { product: Product }) {
               value={reviewComment}
               onChange={(e) => setReviewComment(e.target.value)}
               placeholder={locale === "ar" ? "شاركنا تجربتك..." : "Share your experience..."}
-              className="w-full rounded-xl border border-[#E8E8E8] bg-white px-3 py-2 text-xs focus:border-[#0B7A2F] focus:outline-none"
+              className="w-full rounded-xl border border-[#243424] bg-[#111611] px-3 py-2 text-xs text-white focus:border-[#D9FF00] focus:outline-none"
             />
             <button
               type="submit"
-              className="w-full rounded-full bg-[#0B7A2F] py-2.5 text-xs font-bold text-white transition hover:bg-[#0B3D1C]"
+              className="w-full rounded-full bg-[#D9FF00] py-2.5 text-xs font-black text-[#070A07] transition hover:bg-white"
             >
               {t.writeReview}
             </button>
@@ -759,7 +756,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
       {/* Related Products */}
       {relatedProducts.length > 0 && (
         <section className="mt-12">
-          <h2 className="mb-5 text-xl font-extrabold uppercase text-[#151515]">
+          <h2 className="mb-5 text-xl font-black uppercase text-white">
             {t.youMayBeInterested}
           </h2>
           <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
@@ -770,7 +767,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
         </section>
       )}
 
-      {/* Store Availability Modal with Smooth Fade & Scale */}
+      {/* Store Availability Modal */}
       <div
         className={`fixed inset-0 z-50 flex items-center justify-center p-4 transition-opacity duration-250 ${
           storeModalOpen
@@ -780,28 +777,28 @@ export function ProductDetailClient({ product }: { product: Product }) {
         aria-hidden={!storeModalOpen}
       >
         <div
-          className="fixed inset-0 bg-black/55 backdrop-blur-[1px]"
+          className="fixed inset-0 bg-black/75 backdrop-blur-[2px]"
           onClick={() => setStoreModalOpen(false)}
         />
         <div
-          className={`relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-3xl bg-white shadow-2xl transition-all duration-250 ease-out ${
+          className={`relative z-10 max-h-[85vh] w-full max-w-lg overflow-hidden rounded-3xl border border-[#243424] bg-[#111611] text-white shadow-2xl transition-all duration-250 ease-out ${
             storeModalOpen ? "scale-100 opacity-100" : "scale-95 opacity-0"
           }`}
         >
-          <div className="flex items-center justify-between bg-[#0B3D1C] px-5 py-4 text-white">
+          <div className="flex items-center justify-between border-b border-[#1E2A1E] bg-[#0B0F0B] px-5 py-4 text-white">
             <div className="flex items-center gap-2">
-              <MapPin className="h-5 w-5 text-[#24D800]" />
+              <MapPin className="h-5 w-5 text-[#D9FF00]" />
               <h3 className="text-sm font-extrabold">{t.checkStoreAvailability}</h3>
             </div>
             <button
               type="button"
               onClick={() => setStoreModalOpen(false)}
-              className="rounded-full p-1 text-white/80 hover:bg-white/10"
+              className="rounded-full p-1 text-[#94A394] hover:bg-white/10"
             >
               <X className="h-5 w-5" />
             </button>
           </div>
-          <div className="max-h-[65vh] divide-y divide-[#F4F4F4] overflow-y-auto p-5">
+          <div className="max-h-[65vh] divide-y divide-[#1E2A1E] overflow-y-auto p-5">
             {STORE_BRANCHES.map((branch) => {
               const stockEntry = product.branchStock.find(
                 (b) => b.branchId === branch.id
@@ -813,16 +810,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
                   className="flex items-center justify-between gap-3 py-3"
                 >
                   <div>
-                    <p className="text-sm font-extrabold text-[#151515]">
+                    <p className="text-sm font-extrabold text-white">
                       {branch.name[locale]}
                     </p>
-                    <p className="text-xs text-[#888888]">{branch.address[locale]}</p>
+                    <p className="text-xs text-[#94A394]">{branch.address[locale]}</p>
                   </div>
                   <span
                     className={`shrink-0 rounded-full px-3 py-1 text-[11px] font-extrabold ${
                       available
-                        ? "bg-[#F3F8F1] text-[#0B7A2F]"
-                        : "bg-red-50 text-red-600"
+                        ? "bg-[#172217] text-[#D9FF00]"
+                        : "bg-red-950/60 text-red-400"
                     }`}
                   >
                     {available
@@ -838,19 +835,19 @@ export function ProductDetailClient({ product }: { product: Product }) {
 
       {/* Sticky Bottom Quick-Buy Bar */}
       {showStickyBar && (
-        <div className="fixed inset-x-0 bottom-14 md:bottom-0 z-30 border-t border-[#E8E8E8] bg-white/95 px-4 py-2.5 shadow-2xl backdrop-blur-md lg:ps-20">
+        <div className="fixed inset-x-0 bottom-14 md:bottom-0 z-30 border-t border-[#1E2A1E] bg-[#0B0F0B]/95 px-4 py-2.5 shadow-2xl backdrop-blur-md lg:ps-20">
           <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4">
             <div className="flex items-center gap-3 min-w-0">
               <img
                 src={product.images[0]}
                 alt={product.name[locale]}
-                className="h-10 w-10 rounded-lg bg-[#F3F8F1] object-contain p-1"
+                className="h-10 w-10 rounded-lg bg-[#161F16] object-contain p-1"
               />
               <div className="min-w-0">
-                <p className="truncate text-xs sm:text-sm font-extrabold text-[#151515]">
+                <p className="truncate text-xs sm:text-sm font-extrabold text-white">
                   {product.name[locale]}
                 </p>
-                <p className="text-xs font-extrabold text-[#0B7A2F]">
+                <p className="text-xs font-extrabold text-[#D9FF00]">
                   {formatEGP(displayPrice, locale)}
                 </p>
               </div>
@@ -859,7 +856,7 @@ export function ProductDetailClient({ product }: { product: Product }) {
               type="button"
               disabled={currentStock <= 0}
               onClick={() => handleAddToCart(false)}
-              className="shrink-0 rounded-full bg-[#0B7A2F] px-5 py-2 text-xs font-extrabold text-white transition hover:bg-[#0B3D1C]"
+              className="shrink-0 rounded-full bg-[#D9FF00] px-5 py-2 text-xs font-black text-[#070A07] transition hover:bg-white"
             >
               {t.addToCart}
             </button>

@@ -11,7 +11,7 @@ export default function DeliveryReturnPage() {
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 space-y-8">
-      <div className="rounded-3xl bg-[#0B3D1C] p-8 text-white">
+      <div className="rounded-3xl border border-[#243424] bg-gradient-to-br from-[#0B100B] to-[#0B3D1C] p-8 text-white">
         <h1 className="text-3xl font-black">{t.navDelivery}</h1>
         <p className="mt-2 text-sm text-white/80">
           {locale === "ar"
@@ -21,21 +21,21 @@ export default function DeliveryReturnPage() {
       </div>
 
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
-        <div className="rounded-3xl border border-[#E8E8E8] bg-white p-6">
+        <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
           <div className="mb-4 flex items-center gap-2">
-            <Truck className="h-5 w-5 text-[#0B7A2F]" />
-            <h2 className="text-lg font-extrabold text-[#151515]">
+            <Truck className="h-5 w-5 text-[#D9FF00]" />
+            <h2 className="text-lg font-extrabold text-white">
               {t.deliveryShippingRates}
             </h2>
           </div>
-          <div className="divide-y divide-[#F4F4F4]">
+          <div className="divide-y divide-[#1E2A1E]">
             {SHIPPING_ZONES.map((z) => (
               <div key={z.id} className="flex items-center justify-between py-3 text-sm">
                 <div>
-                  <p className="font-extrabold text-[#151515]">{z.name[locale]}</p>
-                  <p className="text-xs text-[#888888]">{z.eta[locale]}</p>
+                  <p className="font-extrabold text-white">{z.name[locale]}</p>
+                  <p className="text-xs text-[#94A394]">{z.eta[locale]}</p>
                 </div>
-                <span className="rounded-full bg-[#F3F8F1] px-3 py-1 text-xs font-extrabold text-[#0B7A2F]">
+                <span className="rounded-full bg-[#172217] px-3 py-1 text-xs font-extrabold text-[#D9FF00]">
                   {z.fee === 0
                     ? locale === "ar"
                       ? "مجاني"
@@ -48,14 +48,14 @@ export default function DeliveryReturnPage() {
         </div>
 
         <div className="space-y-4">
-          <div className="rounded-3xl border border-[#E8E8E8] bg-[#F3F8F1] p-6">
+          <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
             <div className="mb-3 flex items-center gap-2">
-              <RotateCcw className="h-5 w-5 text-[#0B7A2F]" />
-              <h2 className="text-lg font-extrabold text-[#0B3D1C]">
+              <RotateCcw className="h-5 w-5 text-[#D9FF00]" />
+              <h2 className="text-lg font-extrabold text-white">
                 {locale === "ar" ? "سياسة الاسترجاع (14 يوم)" : "14-Day Return Policy"}
               </h2>
             </div>
-            <ul className="space-y-2 text-xs leading-relaxed text-[#464646]">
+            <ul className="space-y-2 text-xs leading-relaxed text-[#B5C2B5]">
               <li>
                 •{" "}
                 {locale === "ar"
@@ -71,14 +71,14 @@ export default function DeliveryReturnPage() {
             </ul>
           </div>
 
-          <div className="rounded-3xl border border-[#E8E8E8] bg-white p-6">
+          <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6">
             <div className="mb-2 flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-[#0B7A2F]" />
-              <h3 className="text-base font-extrabold text-[#151515]">
+              <ShieldCheck className="h-5 w-5 text-[#D9FF00]" />
+              <h3 className="text-base font-extrabold text-white">
                 {locale === "ar" ? "ضمان المنتجات الأصلية 100%" : "100% Authenticity Guarantee"}
               </h3>
             </div>
-            <p className="text-xs leading-relaxed text-[#464646]">
+            <p className="text-xs leading-relaxed text-[#B5C2B5]">
               {locale === "ar"
                 ? "جميع المكملات الغذائية في لايون فيتنس مستوردة رسمياً ومسجلة برقم باركود قابل للتحقق."
                 : "Every supplement at Lion Fitness Store is officially sourced with a verifiable manufacturer barcode."}

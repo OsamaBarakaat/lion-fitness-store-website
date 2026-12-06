@@ -37,7 +37,7 @@ export default function RootLayout({
       dir="ltr"
       className={`${alexandria.variable} ${manrope.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-white text-[#464646]">
+      <body className="min-h-full flex flex-col bg-[#070A07] text-[#E5EAE5]">
         <StoreProvider>
           <CategoryRail />
           <Header />

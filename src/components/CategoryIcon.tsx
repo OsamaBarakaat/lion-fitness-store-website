@@ -10,6 +10,9 @@ import {
   Award,
   Scale,
   HeartPulse,
+  Cookie,
+  Shield,
+  Layers,
   Package,
 } from "lucide-react";
 import { Category } from "@/types/store";
@@ -42,12 +45,18 @@ export function CategoryIcon({
       return <Scale className={className} strokeWidth={1.7} />;
     case "HeartPulse":
       return <HeartPulse className={className} strokeWidth={1.7} />;
+    case "Cookie":
+      return <Cookie className={className} strokeWidth={1.7} />;
+    case "Shield":
+      return <Shield className={className} strokeWidth={1.7} />;
+    case "Layers":
+      return <Layers className={className} strokeWidth={1.7} />;
     default:
       return <Package className={className} strokeWidth={1.7} />;
   }
 }
 
-/** Single unified icon renderer used across closed rail, expanded sidebar, and mobile drawer */
+/** Single unified icon renderer — ALL icons share identical crisp white monochrome color */
 export function CategoryGraphic({
   category,
   locale,
@@ -63,9 +72,9 @@ export function CategoryGraphic({
       <img
         src={category.railIconImage}
         alt={category.name[locale]}
-        className={`${dim} shrink-0 object-contain`}
+        className={`${dim} shrink-0 object-contain brightness-0 invert opacity-90`}
       />
     );
   }
-  return <CategoryIcon name={category.iconName} className={`${dim} shrink-0 text-[#151515]`} />;
+  return <CategoryIcon name={category.iconName} className={`${dim} shrink-0 text-white opacity-90`} />;
 }

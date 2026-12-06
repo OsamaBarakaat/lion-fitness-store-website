@@ -29,9 +29,9 @@ export function Footer() {
       <footer className="mt-16 pb-16 md:pb-0 lg:ps-14">
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
           {/* Top 4-column Trust/Value Strip */}
-          <div className="grid grid-cols-2 gap-4 rounded-t-3xl bg-[#0B7A2F] px-6 py-6 text-white md:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 rounded-t-3xl border-x border-t border-[#243424] bg-gradient-to-r from-[#0B3D1C] via-[#0B7A2F] to-[#0B3D1C] px-6 py-6 text-white md:grid-cols-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#24D800]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
                 <Truck className="h-5 w-5" />
               </div>
               <div>
@@ -40,7 +40,7 @@ export function Footer() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#24D800]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
                 <CreditCard className="h-5 w-5" />
               </div>
               <div>
@@ -49,7 +49,7 @@ export function Footer() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#24D800]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
                 <Headphones className="h-5 w-5" />
               </div>
               <div>
@@ -58,7 +58,7 @@ export function Footer() {
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-white/15 text-[#24D800]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
                 <RotateCcw className="h-5 w-5" />
               </div>
               <div>
@@ -69,14 +69,14 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Main 4-Column Dark Green Footer */}
-        <div className="bg-[#0B3D1C] text-white">
+        {/* Main 4-Column Obsidian Footer */}
+        <div className="border-t border-[#1E2A1E] bg-[#0B0F0B] text-white">
           <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}
               <div className="space-y-4">
                 <LionLogo />
-                <p className="text-xs leading-relaxed text-white/75">
+                <p className="text-xs leading-relaxed text-[#94A394]">
                   {t.brandTagline}
                 </p>
                 <div className="flex items-center gap-2.5 pt-1">
@@ -112,7 +112,7 @@ export function Footer() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="TikTok"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#151515] text-white transition hover:scale-110"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2A3B2A] bg-[#141A14] text-white transition hover:scale-110"
                   >
                     <TikTokIcon className="h-4 w-4" />
                   </a>
@@ -124,34 +124,34 @@ export function Footer() {
                 <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.importantCategories}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-white/80">
+                <ul className="space-y-2.5 text-xs text-[#94A394]">
                   <li>
-                    <Link href="/shop?category=protein" className="hover:text-[#24D800]">
+                    <Link href="/shop?category=protein" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "البروتين" : "Protein"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?category=creatine" className="hover:text-[#24D800]">
+                    <Link href="/shop?category=creatine" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "الكرياتين" : "Creatine"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?category=pre-workout" className="hover:text-[#24D800]">
+                    <Link href="/shop?category=pre-workout" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "بري ورك أوت" : "Pre-Workout"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?vertical=healthy_meals" className="hover:text-[#24D800]">
+                    <Link href="/shop?vertical=healthy_meals" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "الوجبات الصحية اليومية" : "Healthy Fit Meals"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?vertical=equipment" className="hover:text-[#24D800]">
+                    <Link href="/shop?vertical=equipment" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "المعدات الرياضية" : "Sports Equipment"}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/shop?category=bundles" className="hover:text-[#24D800]">
+                    <Link href="/shop?category=bundles" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "الباقات المجمعة" : "Power Bundles"}
                     </Link>
                   </li>
@@ -163,39 +163,39 @@ export function Footer() {
                 <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.usefulLinks}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-white/80">
+                <ul className="space-y-2.5 text-xs text-[#94A394]">
                   <li>
-                    <Link href="/about" className="hover:text-[#24D800]">
+                    <Link href="/about" className="hover:text-[#D9FF00]">
                       {t.aboutUs}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/stores" className="hover:text-[#24D800]">
+                    <Link href="/stores" className="hover:text-[#D9FF00]">
                       {t.navStores}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/delivery-return" className="hover:text-[#24D800]">
+                    <Link href="/delivery-return" className="hover:text-[#D9FF00]">
                       {t.navDelivery}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/contacts" className="hover:text-[#24D800]">
+                    <Link href="/contacts" className="hover:text-[#D9FF00]">
                       {t.navContacts}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/faqs" className="hover:text-[#24D800]">
+                    <Link href="/faqs" className="hover:text-[#D9FF00]">
                       {t.faqs}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/privacy-policy" className="hover:text-[#24D800]">
+                    <Link href="/privacy-policy" className="hover:text-[#D9FF00]">
                       {t.privacyPolicy}
                     </Link>
                   </li>
                   <li>
-                    <Link href="/terms" className="hover:text-[#24D800]">
+                    <Link href="/terms" className="hover:text-[#D9FF00]">
                       {t.termsConditions}
                     </Link>
                   </li>
@@ -207,21 +207,21 @@ export function Footer() {
                 <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.contactUs}
                 </h3>
-                <div className="space-y-3 text-xs text-white/85">
-                  <p className="font-bold text-[#24D800]">{STORE_INFO.slogan}</p>
+                <div className="space-y-3 text-xs text-[#94A394]">
+                  <p className="font-black text-[#D9FF00]">{STORE_INFO.slogan}</p>
                   <p className="leading-relaxed text-white/80">{STORE_INFO.locationName}</p>
                   <p>
-                    <span className="block text-white/60">
+                    <span className="block text-[#94A394]">
                       {locale === "ar" ? "توصيل سريع - اتصل بنا:" : "Fast Delivery Call Us:"}
                     </span>
                     <a
                       href={`tel:${STORE_INFO.phoneRaw}`}
-                      className="text-sm font-extrabold text-[#24D800]"
+                      className="text-sm font-extrabold text-[#D9FF00]"
                     >
                       {STORE_INFO.phoneDisplay}
                     </a>
                   </p>
-                  <p className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-bold text-[#24D800]">
+                  <p className="inline-flex items-center gap-1.5 rounded-full border border-[#243424] bg-[#111611] px-3 py-1 text-[11px] font-bold text-[#D9FF00]">
                     <span className="h-2 w-2 rounded-full bg-[#24D800]" />
                     {t.reply247}
                   </p>
@@ -230,28 +230,28 @@ export function Footer() {
             </div>
 
             {/* Bottom Payment Strip & Copyright */}
-            <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/15 pt-6 md:flex-row">
+            <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#1A241A] pt-6 md:flex-row md:pe-16">
               <div className="flex flex-wrap items-center justify-center gap-2">
                 <img
                   src="/images/mfs/payment-strip.png"
                   alt="Visa Mastercard Meeza valU Souhoola Halan"
                   className="h-8 w-auto rounded-lg bg-white px-2 py-1 object-contain"
                 />
-                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#0B3D1C]">
+                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#070A07]">
                   Apple Pay
                 </span>
-                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#0B3D1C]">
+                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#070A07]">
                   Sympl
                 </span>
               </div>
-              <p className="text-xs text-white/70">{t.rightsReserved}</p>
+              <p className="text-xs text-[#94A394]">{t.rightsReserved}</p>
             </div>
           </div>
         </div>
       </footer>
 
-      {/* Floating Right-Edge Social Bar (Real Icons) */}
-      <div className="fixed end-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-s-xl shadow-lg md:flex">
+      {/* Floating Right-Edge Social Bar */}
+      <div className="fixed end-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-s-xl border border-e-0 border-[#243424] shadow-lg md:flex">
         <a
           href={STORE_INFO.facebookUrl}
           target="_blank"
@@ -284,7 +284,7 @@ export function Footer() {
           target="_blank"
           rel="noreferrer"
           aria-label="TikTok"
-          className="flex h-10 w-10 items-center justify-center bg-[#151515] text-white transition hover:opacity-90"
+          className="flex h-10 w-10 items-center justify-center bg-[#141A14] text-white transition hover:opacity-90"
         >
           <TikTokIcon className="h-4 w-4" />
         </a>
@@ -299,23 +299,23 @@ export function Footer() {
         aria-label="WhatsApp Support"
       >
         <WhatsAppIcon className="h-6 w-6" />
-        <span className="absolute -top-0.5 -end-0.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-red-500" />
+        <span className="absolute -top-0.5 -end-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#070A07] bg-[#D9FF00]" />
       </a>
 
       {/* Mobile Bottom Sticky Dock */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-white/15 bg-[#0B3D1C] px-4 py-2 text-white shadow-2xl md:hidden">
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1E2A1E] bg-[#0B0F0B]/95 px-4 py-2 text-white shadow-2xl backdrop-blur-md md:hidden">
         <div className="grid grid-cols-4 text-center text-[11px] font-bold">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#24D800]"
+            className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <Menu className="h-5 w-5" />
             <span>{t.menu}</span>
           </button>
           <Link
             href="/shop"
-            className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#24D800]"
+            className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <ShoppingBag className="h-5 w-5" />
             <span>{t.shop}</span>
@@ -324,7 +324,7 @@ export function Footer() {
             href={STORE_INFO.whatsappUrl}
             target="_blank"
             rel="noreferrer"
-            className="flex flex-col items-center gap-0.5 text-[#24D800]"
+            className="flex flex-col items-center gap-0.5 text-[#25D366]"
           >
             <WhatsAppIcon className="h-5 w-5" />
             <span>{t.whatsapp}</span>
@@ -332,12 +332,12 @@ export function Footer() {
           <button
             type="button"
             onClick={openCart}
-            className="relative flex flex-col items-center gap-0.5 text-white/90 hover:text-[#24D800]"
+            className="relative flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <span className="relative">
               <ShoppingCart className="h-5 w-5" />
               {cartCount > 0 && (
-                <span className="absolute -top-1.5 -end-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#24D800] px-1 text-[9px] font-extrabold text-[#0B3D1C]">
+                <span className="absolute -top-1.5 -end-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D9FF00] px-1 text-[9px] font-black text-[#070A07]">
                   {cartCount}
                 </span>
               )}
