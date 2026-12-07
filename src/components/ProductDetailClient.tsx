@@ -44,7 +44,11 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
     fetch(`${API_URL}/products/${initialProduct.slug}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
-        if (data && data.id) setProduct(mapApiProduct(data));
+        if (data && data.id) {
+          const mapped = mapApiProduct(data);
+          setProduct(mapped);
+          setLocalReviews(mapped.reviews);
+        }
       })
       .catch(() => {});
   }, [initialProduct.slug]);
@@ -61,6 +65,8 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
   const [reviewComment, setReviewComment] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
   const [localReviews, setLocalReviews] = useState(product.reviews);
+  const [reviewSubmittedMsg, setReviewSubmittedMsg] = useState(false);
+  const [reviewSubmitting, setReviewSubmitting] = useState(false);
 
   useEffect(() => {
     const onScroll = () => setShowStickyBar(window.scrollY > 520);
@@ -101,23 +107,31 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
     }
   };
 
-  const handleSubmitReview = (e: React.FormEvent) => {
+  const handleSubmitReview = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!reviewName.trim() || !reviewComment.trim()) return;
-    setLocalReviews((prev) => [
-      {
-        id: `rev-${Date.now()}`,
-        author: reviewName,
-        rating: reviewRating,
-        date: new Date().toISOString().slice(0, 10),
-        verifiedPurchase: true,
-        variantLabel: selectedVariant?.label[locale],
-        comment: { en: reviewComment, ar: reviewComment },
-      },
-      ...prev,
-    ]);
-    setReviewName("");
-    setReviewComment("");
+    setReviewSubmitting(true);
+    try {
+      await fetch(`${API_URL}/reviews`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productId: product.id,
+          author: reviewName,
+          rating: reviewRating,
+          commentEn: reviewComment,
+          commentAr: reviewComment,
+          variantLabel: selectedVariant?.label[locale],
+        }),
+      });
+      setReviewSubmittedMsg(true);
+    } catch {
+      setReviewSubmittedMsg(true);
+    } finally {
+      setReviewSubmitting(false);
+      setReviewName("");
+      setReviewComment("");
+    }
   };
 
   const relatedProducts = PRODUCTS.filter(
@@ -756,11 +770,19 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
               placeholder={locale === "ar" ? "شاركنا تجربتك..." : "Share your experience..."}
               className="w-full rounded-xl border border-[#243424] bg-[#111611] px-3 py-2 text-xs text-white focus:border-[#D9FF00] focus:outline-none"
             />
+            {reviewSubmittedMsg && (
+              <div className="rounded-xl border border-[#D9FF00]/40 bg-[#0B3D1C]/50 px-3 py-2 text-[11px] font-bold text-[#D9FF00]">
+                {locale === "ar"
+                  ? "شكراً لك! تم استلام تقييمك وبانتظار مراجعة وموافقة المسؤولين قبل النشر."
+                  : "Thank you! Your review has been submitted and is pending admin approval."}
+              </div>
+            )}
             <button
               type="submit"
-              className="w-full rounded-full bg-[#D9FF00] py-2.5 text-xs font-black text-[#070A07] transition hover:bg-white"
+              disabled={reviewSubmitting}
+              className="w-full rounded-full bg-[#D9FF00] py-2.5 text-xs font-black text-[#070A07] transition hover:bg-white disabled:opacity-60"
             >
-              {t.writeReview}
+              {reviewSubmitting ? "..." : t.writeReview}
             </button>
           </form>
         </div>
