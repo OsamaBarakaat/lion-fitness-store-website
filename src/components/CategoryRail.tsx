@@ -30,6 +30,8 @@ export function CategoryRail() {
     dir,
     t,
     toggleLocale,
+    categories: liveCategories,
+    products: liveProducts,
     isCategoryDrawerOpen,
     setCategoryDrawerOpen,
     isMobileMenuOpen,
@@ -112,7 +114,7 @@ export function CategoryRail() {
 
           {/* Unified Category Items */}
           <nav className="flex-1 overflow-y-auto overflow-x-hidden py-1 no-scrollbar">
-            {SIDEBAR_CATEGORIES.map((cat) => {
+            {liveCategories.map((cat) => {
               const isActive = activeFlyoutCat?.id === cat.id;
               return (
                 <Link
@@ -351,7 +353,7 @@ export function CategoryRail() {
           <div className="flex-1 overflow-y-auto divide-y divide-[#1A241A]">
             {mobileTab === "categories" ? (
               <>
-                {SIDEBAR_CATEGORIES.map((cat) => {
+                {liveCategories.map((cat) => {
                   const isOpen = expandedMobileCatId === cat.id;
                   return (
                     <div key={cat.id}>

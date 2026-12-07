@@ -1,8 +1,37 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useMemo, useState } from "react";
-import { CartItem, Locale } from "@/types/store";
+import {
+  Brand,
+  CartItem,
+  Category,
+  Locale,
+  Product,
+  StoreBranch,
+} from "@/types/store";
 import { DICTIONARY } from "@/data/translations";
+import { BRANDS, CATEGORIES, PRODUCTS } from "@/data/catalog";
+import { STORE_BRANCHES, STORE_INFO } from "@/data/stores";
+import {
+  API_URL,
+  ApiHeroSlide,
+  ApiSiteSettings,
+  ApiSliderItem,
+  mapApiBranch,
+  mapApiBrand,
+  mapApiCategory,
+  mapApiHeroSlide,
+  mapApiProduct,
+} from "@/lib/backend";
+
+export interface StoreAuthUser {
+  id: string;
+  email: string;
+  fullName?: string | null;
+  avatarUrl?: string | null;
+  provider?: string;
+  role?: string;
+}
 
 interface StoreContextValue {
   locale: Locale;
@@ -10,6 +39,23 @@ interface StoreContextValue {
   t: (typeof DICTIONARY)["en"];
   toggleLocale: () => void;
   setLocale: (loc: Locale) => void;
+  // Live Catalog & CMS hydrated from NestJS + Supabase
+  products: Product[];
+  categories: Category[];
+  brands: Brand[];
+  branches: StoreBranch[];
+  heroSlides: ApiHeroSlide[];
+  sliders: ApiSliderItem[];
+  siteSettings: ApiSiteSettings;
+  // Auth (Email + Google + Facebook via Supabase)
+  authUser: StoreAuthUser | null;
+  authLoading: boolean;
+  loginWithEmail: (email: string, password: string) => Promise<void>;
+  registerWithEmail: (email: string, password: string, fullName?: string) => Promise<{ requiresEmailConfirmation?: boolean }>;
+  loginWithOAuth: (provider: "google" | "facebook") => Promise<void>;
+  submitForgotPassword: (payload: { email: string; fullName?: string; phone?: string; note?: string }) => Promise<void>;
+  logout: () => void;
+  // Cart & Storefront UI
   cart: CartItem[];
   cartCount: number;
   cartSubtotal: number;
@@ -41,10 +87,49 @@ const STORAGE_KEYS = {
   cart: "lion_fitness_cart",
   wishlist: "lion_fitness_wishlist",
   compare: "lion_fitness_compare",
+  token: "lf_access_token",
+};
+
+const DEFAULT_SITE_SETTINGS: ApiSiteSettings = {
+  storeNameEn: "Lion Fitness Store",
+  storeNameAr: "لايون فيتنس ستور",
+  slogan: STORE_INFO.slogan,
+  phoneDisplay: STORE_INFO.phoneDisplay,
+  phoneRaw: STORE_INFO.phoneRaw,
+  email: "support@lionfitness.eg",
+  locationNameEn: STORE_INFO.locationName,
+  locationNameAr: STORE_INFO.locationName,
+  mapsUrl: STORE_INFO.mapsUrl,
+  whatsappUrl: STORE_INFO.whatsappUrl,
+  instagramUrl: STORE_INFO.instagramUrl,
+  facebookUrl: STORE_INFO.facebookUrl,
+  tiktokUrl: STORE_INFO.tiktokUrl,
+  freeShippingThreshold: 4000,
+  showHeroCarousel: true,
+  showAnnouncementSlider: true,
+  announcementSliderSpeed: 38,
+  showPromoPosters: true,
+  showCategoriesCarousel: true,
+  showTopOffers: true,
+  showGoalStacks: true,
+  showKitchenSpotlight: true,
+  showEquipmentSpotlight: true,
+  showNewArrivals: true,
+  showBrandsSection: true,
+  showBranchSection: true,
 };
 
 export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("en");
+  const [products, setProducts] = useState<Product[]>(PRODUCTS);
+  const [categories, setCategories] = useState<Category[]>(CATEGORIES);
+  const [brands, setBrands] = useState<Brand[]>(BRANDS);
+  const [branches, setBranches] = useState<StoreBranch[]>(STORE_BRANCHES);
+  const [heroSlides, setHeroSlides] = useState<ApiHeroSlide[]>([]);
+  const [sliders, setSliders] = useState<ApiSliderItem[]>([]);
+  const [siteSettings, setSiteSettings] = useState<ApiSiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [authUser, setAuthUser] = useState<StoreAuthUser | null>(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [compareList, setCompareList] = useState<string[]>([]);
@@ -71,6 +156,153 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     }
     setHydrated(true);
   }, []);
+
+  // Hydrate live catalog, settings, carousels, sliders & branches from NestJS Backend
+  useEffect(() => {
+    fetch(`${API_URL}/storefront/home`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!data) return;
+        if (Array.isArray(data.products) && data.products.length > 0) {
+          setProducts(data.products.map(mapApiProduct));
+        }
+        if (Array.isArray(data.categories) && data.categories.length > 0) {
+          setCategories(data.categories.map(mapApiCategory));
+        }
+        if (Array.isArray(data.brands) && data.brands.length > 0) {
+          setBrands(data.brands.map(mapApiBrand));
+        }
+        if (Array.isArray(data.branches) && data.branches.length > 0) {
+          setBranches(data.branches.map(mapApiBranch));
+        }
+        if (Array.isArray(data.heroSlides)) {
+          setHeroSlides(data.heroSlides.map(mapApiHeroSlide));
+        }
+        if (Array.isArray(data.sliders)) {
+          setSliders(data.sliders);
+        }
+        if (data.settings) {
+          setSiteSettings((prev) => ({ ...prev, ...data.settings }));
+        }
+      })
+      .catch(() => {
+        // Keep static fallback if backend is offline
+      });
+  }, []);
+
+  // Hydrate Auth Session & handle Google/Facebook OAuth redirect callback
+  useEffect(() => {
+    const initAuth = async () => {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const code = params.get("code");
+        if (code) {
+          const res = await fetch(`${API_URL}/auth/oauth/exchange`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code }),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data?.session?.access_token) {
+              localStorage.setItem(STORAGE_KEYS.token, data.session.access_token);
+            }
+            if (data?.user) setAuthUser(data.user);
+            window.history.replaceState({}, "", window.location.pathname);
+            return;
+          }
+        }
+
+        const hash = new URLSearchParams(window.location.hash.replace(/^#/, ""));
+        const hashToken = hash.get("access_token");
+        if (hashToken) {
+          localStorage.setItem(STORAGE_KEYS.token, hashToken);
+          window.history.replaceState({}, "", window.location.pathname);
+        }
+
+        const token = localStorage.getItem(STORAGE_KEYS.token);
+        if (token) {
+          const res = await fetch(`${API_URL}/auth/me`, {
+            headers: { Authorization: `Bearer ${token}` },
+          });
+          if (res.ok) {
+            setAuthUser(await res.json());
+          } else {
+            localStorage.removeItem(STORAGE_KEYS.token);
+          }
+        }
+      } catch {
+        // ignore network errors
+      } finally {
+        setAuthLoading(false);
+      }
+    };
+    initAuth();
+  }, []);
+
+  const loginWithEmail = async (email: string, password: string) => {
+    const res = await fetch(`${API_URL}/auth/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.message || "Invalid email or password");
+    if (data?.session?.access_token) {
+      localStorage.setItem(STORAGE_KEYS.token, data.session.access_token);
+    }
+    setAuthUser(data.user);
+  };
+
+  const registerWithEmail = async (
+    email: string,
+    password: string,
+    fullName?: string
+  ) => {
+    const res = await fetch(`${API_URL}/auth/register`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password, fullName }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data?.message || "Registration failed");
+    if (data?.session?.access_token && data?.user) {
+      localStorage.setItem(STORAGE_KEYS.token, data.session.access_token);
+      setAuthUser(data.user);
+    }
+    return { requiresEmailConfirmation: Boolean(data?.requiresEmailConfirmation) };
+  };
+
+  const loginWithOAuth = async (provider: "google" | "facebook") => {
+    const redirectTo = `${window.location.origin}/account`;
+    const res = await fetch(
+      `${API_URL}/auth/oauth/${provider}?redirectTo=${encodeURIComponent(redirectTo)}`
+    );
+    const data = await res.json();
+    if (!res.ok || !data?.url) {
+      throw new Error(data?.message || `Failed to start ${provider} login`);
+    }
+    window.location.href = data.url;
+  };
+
+  const submitForgotPassword = async (payload: {
+    email: string;
+    fullName?: string;
+    phone?: string;
+    note?: string;
+  }) => {
+    const res = await fetch(`${API_URL}/password-resets`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error("Failed to submit reset request");
+  };
+
+  const logout = () => {
+    localStorage.removeItem(STORAGE_KEYS.token);
+    setAuthUser(null);
+  };
 
   const dir: "ltr" | "rtl" = locale === "ar" ? "rtl" : "ltr";
 
@@ -184,6 +416,20 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     t: DICTIONARY[locale],
     toggleLocale,
     setLocale,
+    products,
+    categories,
+    brands,
+    branches,
+    heroSlides,
+    sliders,
+    siteSettings,
+    authUser,
+    authLoading,
+    loginWithEmail,
+    registerWithEmail,
+    loginWithOAuth,
+    submitForgotPassword,
+    logout,
     cart,
     cartCount,
     cartSubtotal,

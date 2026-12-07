@@ -53,7 +53,7 @@ export default function CheckoutPage() {
     setScreenshotError(null);
   };
 
-  const handlePlaceOrder = (e: React.FormEvent) => {
+  const handlePlaceOrder = async (e: React.FormEvent) => {
     e.preventDefault();
     if (paymentMethod === "wallet" && !screenshotFile) {
       setScreenshotError(
@@ -63,7 +63,56 @@ export default function CheckoutPage() {
       );
       return;
     }
-    const generated = `LF-${Math.floor(100000 + Math.random() * 900000)}`;
+
+    const apiBase =
+      process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+    let generated = `LF-${Math.floor(100000 + Math.random() * 900000)}`;
+    try {
+      let screenshotNote = "";
+      if (paymentMethod === "wallet" && screenshotFile) {
+        const fd = new FormData();
+        fd.append("file", screenshotFile);
+        const upRes = await fetch(`${apiBase}/upload`, {
+          method: "POST",
+          body: fd,
+        }).catch(() => null);
+        if (upRes?.ok) {
+          const upData = await upRes.json();
+          screenshotNote = ` | Transfer Screenshot: ${upData.url}`;
+        }
+      }
+
+      const orderRes = await fetch(`${apiBase}/orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          customerName: fullName,
+          customerPhone: phone,
+          shippingZoneId: zoneId,
+          address,
+          city: zone.name.en,
+          notes: `${notes}${screenshotNote}`.trim() || undefined,
+          subtotal: cartSubtotal,
+          shippingFee,
+          total: grandTotal,
+          paymentMethod: paymentMethod === "wallet" ? "E_WALLET" : "COD",
+          items: cart.map((item) => ({
+            productName: item.name.en,
+            variantLabel: item.variantLabel?.en,
+            quantity: item.quantity,
+            unitPrice: item.unitPrice,
+            totalPrice: item.unitPrice * item.quantity,
+          })),
+        }),
+      });
+      if (orderRes.ok) {
+        const created = await orderRes.json();
+        if (created?.orderNumber) generated = created.orderNumber;
+      }
+    } catch {
+      // Fallback gracefully if backend offline
+    }
+
     setOrderId(generated);
     clearCart();
   };

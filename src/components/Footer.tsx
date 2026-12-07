@@ -16,7 +16,6 @@ import {
 import { LionLogo } from "./Logo";
 import { FooterLiquidCanvas } from "./FooterLiquidCanvas";
 import { useStore } from "@/context/StoreContext";
-import { STORE_INFO } from "@/data/stores";
 import {
   FacebookIcon,
   InstagramIcon,
@@ -25,7 +24,7 @@ import {
 } from "./SocialIcons";
 
 export function Footer() {
-  const { locale, t, cartCount, openCart, setMobileMenuOpen } = useStore();
+  const { locale, t, cartCount, openCart, setMobileMenuOpen, siteSettings: STORE_INFO } = useStore();
   const pointerRef = useRef<{
     x: number;
     y: number;
@@ -244,7 +243,9 @@ export function Footer() {
                 </h3>
                 <div className="space-y-3 text-xs text-[#94A394]">
                   <p className="font-black text-[#D9FF00]">{STORE_INFO.slogan}</p>
-                  <p className="leading-relaxed text-white/80">{STORE_INFO.locationName}</p>
+                  <p className="leading-relaxed text-white/80">
+                    {locale === "ar" ? STORE_INFO.locationNameAr : STORE_INFO.locationNameEn}
+                  </p>
                   <p>
                     <span className="block text-[#94A394]">
                       {locale === "ar" ? "توصيل سريع - اتصل بنا:" : "Fast Delivery Call Us:"}

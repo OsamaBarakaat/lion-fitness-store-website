@@ -11,12 +11,12 @@ import {
   X,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { BRANDS, CATEGORIES, ORIGINS, PRODUCTS, formatEGP } from "@/data/catalog";
+import { ORIGINS, formatEGP } from "@/data/catalog";
 import { ProductCard } from "./ProductCard";
 import { ProductVertical } from "@/types/store";
 
 export function ShopClient() {
-  const { locale, t } = useStore();
+  const { locale, t, products: PRODUCTS, categories: CATEGORIES, brands: BRANDS } = useStore();
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get("q") || "";

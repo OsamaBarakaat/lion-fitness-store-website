@@ -17,8 +17,7 @@ import {
 } from "lucide-react";
 import { LionLogo } from "./Logo";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS, formatEGP } from "@/data/catalog";
-import { STORE_INFO } from "@/data/stores";
+import { formatEGP } from "@/data/catalog";
 import { NAV_ITEMS } from "@/data/navigation";
 
 export function Header() {
@@ -27,6 +26,8 @@ export function Header() {
     t,
     setLocale,
     toggleLocale,
+    products: PRODUCTS,
+    siteSettings: STORE_INFO,
     cartCount,
     cartSubtotal,
     openCart,
@@ -74,7 +75,7 @@ export function Header() {
         p.categoryName.ar.toLowerCase().includes(q) ||
         p.tags.some((tag) => tag.toLowerCase().includes(q))
     ).slice(0, 8);
-  }, [query]);
+  }, [query, PRODUCTS]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();

@@ -6,55 +6,45 @@ import { Lock, Mail, User, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 
 export function AccountDrawer() {
-  const { locale, dir, isAccountDrawerOpen, setAccountDrawerOpen } = useStore();
+  const {
+    locale,
+    dir,
+    isAccountDrawerOpen,
+    setAccountDrawerOpen,
+    authUser,
+    loginWithEmail,
+    loginWithOAuth,
+    logout,
+  } = useStore();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [signedInUser, setSignedInUser] = useState<string | null>(null);
-
-  const apiBase =
-    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+  const [error, setError] = useState<string | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!email.trim()) return;
+    if (!email.trim() || !password) return;
+    setError(null);
+    setSubmitting(true);
     try {
-      const res = await fetch(`${apiBase}/auth/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, password }),
-      });
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.session?.access_token) {
-          localStorage.setItem("lf_access_token", data.session.access_token);
-        }
-        setSignedInUser(data?.user?.fullName || email.split("@")[0]);
-        return;
-      }
-    } catch {
-      // fallback if backend offline
+      await loginWithEmail(email, password);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Sign in failed");
+    } finally {
+      setSubmitting(false);
     }
-    setSignedInUser(email.split("@")[0]);
   };
 
   const handleOAuth = async (provider: "google" | "facebook") => {
+    setError(null);
     try {
-      const redirectTo = `${window.location.origin}/account`;
-      const res = await fetch(
-        `${apiBase}/auth/oauth/${provider}?redirectTo=${encodeURIComponent(redirectTo)}`
-      );
-      if (res.ok) {
-        const data = await res.json();
-        if (data?.url) {
-          window.location.href = data.url;
-          return;
-        }
-      }
-    } catch {
-      // fallback if backend offline
+      await loginWithOAuth(provider);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "OAuth failed");
     }
-    setSignedInUser(provider === "google" ? "Google Athlete" : "Facebook Athlete");
   };
+
+  const displayName = authUser?.fullName || authUser?.email?.split("@")[0];
 
   return (
     <div
@@ -96,16 +86,18 @@ export function AccountDrawer() {
         </div>
 
         <div className="flex-1 overflow-y-auto p-6">
-          {signedInUser ? (
+          {authUser ? (
             <div className="rounded-2xl border border-[#243424] bg-[#111611] p-5 text-center">
               <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-[#D9FF00] text-[#070A07] font-black uppercase">
-                {signedInUser[0]}
+                {displayName?.[0] || "L"}
               </div>
               <p className="font-bold text-white">
-                {locale === "ar" ? `مرحباً، ${signedInUser}` : `Welcome back, ${signedInUser}`}
+                {locale === "ar"
+                  ? `مرحباً، ${displayName}`
+                  : `Welcome back, ${displayName}`}
               </p>
-              <p className="mt-1 text-xs text-[#94A394]">
-                {locale === "ar" ? "تم تسجيل دخولك بنجاح" : "Signed in to Lion Fitness"}
+              <p className="mt-1 text-xs text-[#94A394]" dir="ltr">
+                {authUser.email}
               </p>
               <div className="mt-4 flex flex-col gap-2">
                 <Link
@@ -117,7 +109,7 @@ export function AccountDrawer() {
                 </Link>
                 <button
                   type="button"
-                  onClick={() => setSignedInUser(null)}
+                  onClick={logout}
                   className="text-xs font-semibold text-[#94A394] hover:text-red-400"
                 >
                   {locale === "ar" ? "تسجيل الخروج" : "Log out"}
@@ -126,16 +118,22 @@ export function AccountDrawer() {
             </div>
           ) : (
             <form onSubmit={handleLogin} className="space-y-4">
+              {error && (
+                <div className="rounded-xl border border-red-500/40 bg-red-950/40 px-3 py-2 text-xs font-bold text-red-300">
+                  {error}
+                </div>
+              )}
               <div>
                 <label className="mb-1.5 block text-xs font-bold text-white">
                   {locale === "ar"
-                    ? "البريد الإلكتروني أو اسم المستخدم *"
-                    : "Username or email address *"}
+                    ? "البريد الإلكتروني *"
+                    : "Email address *"}
                 </label>
                 <div className="flex items-center rounded-xl border border-[#243424] bg-[#111611] px-3 py-2.5 focus-within:border-[#D9FF00]">
                   <Mail className="me-2 h-4 w-4 text-[#94A394]" />
                   <input
                     type="email"
+                    dir="ltr"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
@@ -152,6 +150,7 @@ export function AccountDrawer() {
                   <Lock className="me-2 h-4 w-4 text-[#94A394]" />
                   <input
                     type="password"
+                    dir="ltr"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -162,9 +161,14 @@ export function AccountDrawer() {
               </div>
               <button
                 type="submit"
-                className="w-full rounded-full bg-[#D9FF00] py-3 text-sm font-black text-[#070A07] transition hover:bg-white"
+                disabled={submitting}
+                className="w-full rounded-full bg-[#D9FF00] py-3 text-sm font-black text-[#070A07] transition hover:bg-white disabled:opacity-60"
               >
-                {locale === "ar" ? "دخول" : "LOG IN"}
+                {submitting
+                  ? "..."
+                  : locale === "ar"
+                    ? "دخول"
+                    : "LOG IN"}
               </button>
 
               <div className="relative py-2 text-center text-xs text-[#94A394]">
@@ -200,7 +204,7 @@ export function AccountDrawer() {
                   onClick={() => setAccountDrawerOpen(false)}
                   className="inline-block text-xs font-extrabold text-[#D9FF00] underline"
                 >
-                  {locale === "ar" ? "إنشاء حساب جديد" : "CREATE AN ACCOUNT"}
+                  {locale === "ar" ? "إنشاء حساب جديد أو نسيت كلمة المرور" : "CREATE ACCOUNT / FORGOT PASSWORD"}
                 </Link>
               </div>
             </form>

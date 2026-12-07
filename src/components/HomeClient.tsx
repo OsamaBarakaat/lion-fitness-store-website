@@ -17,8 +17,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { BRANDS, CATEGORIES, PRODUCTS, formatEGP } from "@/data/catalog";
-import { STORE_INFO } from "@/data/stores";
+import { formatEGP } from "@/data/catalog";
 import { ProductCard } from "./ProductCard";
 import { AutoScrollCarousel } from "./AutoScrollCarousel";
 import {
@@ -28,7 +27,7 @@ import {
   WhatsAppIcon,
 } from "./SocialIcons";
 
-const HERO_SLIDES = [
+const DEFAULT_HERO_SLIDES = [
   {
     id: "slide-1",
     image: "/images/hero-supplements.jpg",
@@ -175,7 +174,19 @@ const GOAL_STACKS: GoalStack[] = [
 ];
 
 export function HomeClient() {
-  const { locale, dir, t, addToCart } = useStore();
+  const {
+    locale,
+    dir,
+    t,
+    addToCart,
+    products: PRODUCTS,
+    categories: CATEGORIES,
+    brands: BRANDS,
+    heroSlides: apiHeroSlides,
+    sliders: apiSliders,
+    siteSettings: STORE_INFO,
+  } = useStore();
+  const HERO_SLIDES = apiHeroSlides.length > 0 ? apiHeroSlides : DEFAULT_HERO_SLIDES;
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
   const [activeGoalId, setActiveGoalId] = useState<string>("lean-muscle");
@@ -186,7 +197,7 @@ export function HomeClient() {
       setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
     }, 4500);
     return () => clearInterval(timer);
-  }, [heroPaused]);
+  }, [heroPaused, HERO_SLIDES.length]);
 
   const homeCategories = CATEGORIES;
   const topOffers = PRODUCTS.filter((p) => p.isHotDeal);
@@ -228,6 +239,7 @@ export function HomeClient() {
   return (
     <div className="space-y-12 pb-8 bg-[#070A07]">
       {/* 1. Lion Fitness Signature Dark Hero Carousel */}
+      {STORE_INFO.showHeroCarousel && (
       <section className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-6 lg:px-8">
         <div
           className="relative overflow-hidden rounded-3xl border border-[#1E2B1E] bg-[#0A0F0B] shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
@@ -326,8 +338,10 @@ export function HomeClient() {
           </div>
         </div>
       </section>
+      )}
 
-      {/* 2. Signature Lion Volt Marquee Strip */}
+      {/* 2. Signature Lion Volt Marquee Strip (Controlled by Control Panel) */}
+      {STORE_INFO.showAnnouncementSlider && (
       <section
         dir="ltr"
         className="w-full overflow-hidden bg-[#D9FF00] flex items-center shadow-lg"
@@ -342,20 +356,27 @@ export function HomeClient() {
                 : mod === 3
                 ? "text-transparent [-webkit-text-stroke:1.7px_#070A07]"
                 : "text-[#070A07]";
-            const label =
-              mod % 2 === 0 ? "EAT. TRAIN. ROAR." : "LION FITNESS STORE";
+            const customLabel =
+              apiSliders.length > 0
+                ? locale === "ar"
+                  ? apiSliders[i % apiSliders.length].textAr
+                  : apiSliders[i % apiSliders.length].textEn
+                : mod % 2 === 0
+                  ? "EAT. TRAIN. ROAR."
+                  : "LION FITNESS STORE";
             return (
               <span
                 key={i}
                 className={`font-black uppercase tracking-[0.02em] leading-none select-none ${styleClass}`}
                 style={{ fontSize: "clamp(24px, 3.6vw, 48px)" }}
               >
-                {label}
+                {customLabel}
               </span>
             );
           })}
         </div>
       </section>
+      )}
 
       {/* 3. Two Side-by-Side Lion Instagram Posters (blend seamlessly into pitch-black #070A07) */}
       <section className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
@@ -692,7 +713,7 @@ export function HomeClient() {
               <div className="flex items-start gap-3">
                 <MapPin className="mt-1 h-5 w-5 shrink-0 text-[#D9FF00]" />
                 <p className="text-base sm:text-xl font-extrabold leading-snug text-white">
-                  {STORE_INFO.locationName}
+                  {locale === "ar" ? STORE_INFO.locationNameAr : STORE_INFO.locationNameEn}
                 </p>
               </div>
 
