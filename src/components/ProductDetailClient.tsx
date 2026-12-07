@@ -60,7 +60,6 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
   const [quantity, setQuantity] = useState(1);
   const [storeModalOpen, setStoreModalOpen] = useState(false);
   const [showStickyBar, setShowStickyBar] = useState(false);
-  const [onlyWithImages, setOnlyWithImages] = useState(false);
   const [reviewName, setReviewName] = useState("");
   const [reviewComment, setReviewComment] = useState("");
   const [reviewRating, setReviewRating] = useState(5);
@@ -680,22 +679,11 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
           <h2 className="text-lg font-extrabold text-white">
             {t.customerReviews} ({localReviews.length})
           </h2>
-          <label className="flex items-center gap-2 text-xs font-bold text-[#94A394] cursor-pointer">
-            <input
-              type="checkbox"
-              checked={onlyWithImages}
-              onChange={(e) => setOnlyWithImages(e.target.checked)}
-              className="accent-[#D9FF00]"
-            />
-            <span>{t.onlyWithImages}</span>
-          </label>
         </div>
 
         <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
           <div className="space-y-4 lg:col-span-7">
-            {localReviews
-              .filter((r) => (!onlyWithImages ? true : Boolean(r.images?.length)))
-              .map((rev) => (
+            {localReviews.map((rev) => (
                 <div
                   key={rev.id}
                   className="rounded-2xl border border-[#1E2A1E] bg-[#0B100B] p-4"
