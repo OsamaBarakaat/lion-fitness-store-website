@@ -215,7 +215,12 @@ export function Header() {
               </div>
               <div className="leading-tight">
                 <p className="text-xs font-bold text-white">{t.supportLabel}</p>
-                <p className="text-xs font-bold text-[#D9FF00]">{STORE_INFO.phoneDisplay}</p>
+                <p
+                  dir="ltr"
+                  className="inline-block text-xs font-bold text-[#D9FF00] tabular-nums"
+                >
+                  {STORE_INFO.phoneDisplay}
+                </p>
               </div>
             </a>
             <div className="flex items-center gap-2.5">

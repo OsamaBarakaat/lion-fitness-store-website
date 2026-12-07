@@ -11,10 +11,49 @@ export function AccountDrawer() {
   const [password, setPassword] = useState("");
   const [signedInUser, setSignedInUser] = useState<string | null>(null);
 
-  const handleLogin = (e: React.FormEvent) => {
+  const apiBase =
+    process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api";
+
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email.trim()) return;
+    try {
+      const res = await fetch(`${apiBase}/auth/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.session?.access_token) {
+          localStorage.setItem("lf_access_token", data.session.access_token);
+        }
+        setSignedInUser(data?.user?.fullName || email.split("@")[0]);
+        return;
+      }
+    } catch {
+      // fallback if backend offline
+    }
     setSignedInUser(email.split("@")[0]);
+  };
+
+  const handleOAuth = async (provider: "google" | "facebook") => {
+    try {
+      const redirectTo = `${window.location.origin}/account`;
+      const res = await fetch(
+        `${apiBase}/auth/oauth/${provider}?redirectTo=${encodeURIComponent(redirectTo)}`
+      );
+      if (res.ok) {
+        const data = await res.json();
+        if (data?.url) {
+          window.location.href = data.url;
+          return;
+        }
+      }
+    } catch {
+      // fallback if backend offline
+    }
+    setSignedInUser(provider === "google" ? "Google Athlete" : "Facebook Athlete");
   };
 
   return (
@@ -138,14 +177,14 @@ export function AccountDrawer() {
               <div className="grid grid-cols-2 gap-2.5">
                 <button
                   type="button"
-                  onClick={() => setSignedInUser("Google Athlete")}
+                  onClick={() => handleOAuth("google")}
                   className="rounded-xl border border-[#243424] bg-[#111611] py-2 text-xs font-bold text-white hover:border-[#D9FF00]"
                 >
                   Google
                 </button>
                 <button
                   type="button"
-                  onClick={() => setSignedInUser("Facebook Athlete")}
+                  onClick={() => handleOAuth("facebook")}
                   className="rounded-xl border border-[#243424] bg-[#111611] py-2 text-xs font-bold text-[#60A5FA] hover:border-[#D9FF00]"
                 >
                   Facebook

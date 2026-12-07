@@ -1,16 +1,24 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { CheckCircle2, CreditCard, ShieldCheck, Truck } from "lucide-react";
+import {
+  CheckCircle2,
+  CreditCard,
+  ShieldCheck,
+  Truck,
+  Upload,
+  Wallet,
+  X,
+} from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { formatEGP } from "@/data/catalog";
-import { FREE_SHIPPING_THRESHOLD, SHIPPING_ZONES } from "@/data/stores";
+import { FREE_SHIPPING_THRESHOLD, SHIPPING_ZONES, STORE_INFO } from "@/data/stores";
 
 export default function CheckoutPage() {
   const { locale, t, cart, cartSubtotal, clearCart } = useStore();
   const [zoneId, setZoneId] = useState("cairo-giza");
-  const [paymentMethod, setPaymentMethod] = useState("cod");
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "wallet">("cod");
   const [orderId, setOrderId] = useState<string | null>(null);
 
   const [fullName, setFullName] = useState("");
@@ -18,12 +26,43 @@ export default function CheckoutPage() {
   const [address, setAddress] = useState("");
   const [notes, setNotes] = useState("");
 
+  const [screenshotFile, setScreenshotFile] = useState<File | null>(null);
+  const [screenshotPreview, setScreenshotPreview] = useState<string | null>(null);
+  const [screenshotError, setScreenshotError] = useState<string | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
+    };
+  }, [screenshotPreview]);
+
   const zone = SHIPPING_ZONES.find((z) => z.id === zoneId) ?? SHIPPING_ZONES[1];
-  const shippingFee = cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : zone.fee;
+  const baseShippingFee = cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : zone.fee;
+  const shippingFee =
+    paymentMethod === "wallet"
+      ? Math.round(baseShippingFee * 0.5)
+      : baseShippingFee;
   const grandTotal = cartSubtotal + shippingFee;
+
+  const handleScreenshotChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
+    setScreenshotFile(file);
+    setScreenshotPreview(URL.createObjectURL(file));
+    setScreenshotError(null);
+  };
 
   const handlePlaceOrder = (e: React.FormEvent) => {
     e.preventDefault();
+    if (paymentMethod === "wallet" && !screenshotFile) {
+      setScreenshotError(
+        locale === "ar"
+          ? "يرجى إرفاق صورة (سكرين شوت) التحويل أولاً"
+          : "Please upload your transfer screenshot first"
+      );
+      return;
+    }
     const generated = `LF-${Math.floor(100000 + Math.random() * 900000)}`;
     setOrderId(generated);
     clearCart();
@@ -115,6 +154,7 @@ export default function CheckoutPage() {
                   </label>
                   <input
                     type="tel"
+                    dir="ltr"
                     required
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -173,59 +213,144 @@ export default function CheckoutPage() {
               </div>
             </div>
 
-            <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6 space-y-3">
+            <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6 space-y-4">
               <div className="flex items-center gap-2">
                 <CreditCard className="h-5 w-5 text-[#D9FF00]" />
                 <h2 className="text-lg font-extrabold text-white">
                   {locale === "ar" ? "طريقة الدفع" : "Payment Method"}
                 </h2>
               </div>
-              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-                {[
-                  {
-                    id: "cod",
-                    title: locale === "ar" ? "الدفع عند الاستلام" : "Cash on Delivery",
-                    sub: locale === "ar" ? "نقداً أو فيزا عند المندوب" : "Cash or POS upon arrival",
-                  },
-                  {
-                    id: "card",
-                    title: locale === "ar" ? "بطاقة بنكية / Paymob" : "Visa / Mastercard / Meeza",
-                    sub: locale === "ar" ? "دفع إلكتروني آمن" : "Instant secure gateway",
-                  },
-                  {
-                    id: "valu",
-                    title: locale === "ar" ? "تقسيط valU / Sympl (0%)" : "valU / Sympl 0% Installments",
-                    sub: locale === "ar" ? "حتى 6 شهور بدون فوائد" : "Up to 6 months 0% APR",
-                  },
-                  {
-                    id: "wallet",
-                    title: locale === "ar" ? "محفظة إلكترونية" : "Mobile Wallet",
-                    sub: locale === "ar" ? "فودافون كاش / أورانج / اتصالات" : "Vodafone / Orange / e& Cash",
-                  },
-                ].map((pm) => (
-                  <label
-                    key={pm.id}
-                    className={`cursor-pointer rounded-2xl border p-3.5 transition ${
-                      paymentMethod === pm.id
-                        ? "border-[#D9FF00] bg-[#172217]"
-                        : "border-[#243424] bg-[#0B100B] hover:border-[#D9FF00]/50"
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="radio"
-                        name="payment"
-                        value={pm.id}
-                        checked={paymentMethod === pm.id}
-                        onChange={(e) => setPaymentMethod(e.target.value)}
-                        className="accent-[#D9FF00]"
-                      />
-                      <span className="text-xs font-extrabold text-white">{pm.title}</span>
-                    </div>
-                    <p className="mt-1 ps-5 text-[11px] text-[#94A394]">{pm.sub}</p>
-                  </label>
-                ))}
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                <label
+                  className={`cursor-pointer rounded-2xl border p-4 transition ${
+                    paymentMethod === "cod"
+                      ? "border-[#D9FF00] bg-[#172217]"
+                      : "border-[#243424] bg-[#0B100B] hover:border-[#D9FF00]/50"
+                  }`}
+                >
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="cod"
+                      checked={paymentMethod === "cod"}
+                      onChange={() => setPaymentMethod("cod")}
+                      className="accent-[#D9FF00]"
+                    />
+                    <span className="text-xs font-extrabold text-white">
+                      {locale === "ar" ? "الدفع عند الاستلام" : "Cash on Delivery"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 ps-5 text-[11px] text-[#94A394]">
+                    {locale === "ar" ? "نقداً عند استلام الطلب" : "Pay cash upon delivery"}
+                  </p>
+                </label>
+
+                <label
+                  className={`relative cursor-pointer rounded-2xl border p-4 transition ${
+                    paymentMethod === "wallet"
+                      ? "border-[#D9FF00] bg-[#172217]"
+                      : "border-[#243424] bg-[#0B100B] hover:border-[#D9FF00]/50"
+                  }`}
+                >
+                  <span className="absolute -top-2.5 end-3 rounded-full bg-[#D9FF00] px-2.5 py-0.5 text-[10px] font-black text-[#070A07] shadow">
+                    {locale === "ar" ? "خصم 50% على التوصيل" : "50% OFF DELIVERY"}
+                  </span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="radio"
+                      name="payment"
+                      value="wallet"
+                      checked={paymentMethod === "wallet"}
+                      onChange={() => setPaymentMethod("wallet")}
+                      className="accent-[#D9FF00]"
+                    />
+                    <span className="text-xs font-extrabold text-white">
+                      {locale === "ar" ? "محفظة إلكترونية" : "E-Wallet"}
+                    </span>
+                  </div>
+                  <p className="mt-1.5 ps-5 text-[11px] text-[#94A394]">
+                    {locale === "ar"
+                      ? "فودافون كاش / أورانج / اتصالات / إنستاباي"
+                      : "Vodafone / Orange / e& Cash / InstaPay"}
+                  </p>
+                </label>
               </div>
+
+              {paymentMethod === "wallet" && (
+                <div className="rounded-2xl border border-[#D9FF00]/40 bg-[#0B100B] p-4 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#D9FF00]">
+                      <Wallet className="h-4 w-4" />
+                      <span>
+                        {locale === "ar"
+                          ? "حوّل المبلغ على رقم المحفظة:"
+                          : "Transfer total to E-Wallet number:"}
+                      </span>
+                    </div>
+                    <span
+                      dir="ltr"
+                      className="rounded-xl bg-[#161E16] border border-[#243424] px-3 py-1 text-sm font-black text-[#D9FF00] tabular-nums"
+                    >
+                      {STORE_INFO.phoneDisplay}
+                    </span>
+                  </div>
+
+                  <p className="text-[11px] text-[#94A394]">
+                    {locale === "ar"
+                      ? "تم تطبيق خصم 50% على مصاريف الشحن كعرض خاص للدفع بالمحفظة الإلكترونية. يرجى رفع صورة (سكرين شوت) التحويل لتأكيد الطلب."
+                      : "50% delivery discount applied! Please upload a screenshot of your transfer to confirm your order."}
+                  </p>
+
+                  {screenshotPreview ? (
+                    <div className="flex items-center gap-3 rounded-xl border border-[#243424] bg-[#111611] p-2.5">
+                      <img
+                        src={screenshotPreview}
+                        alt="Transfer screenshot preview"
+                        className="h-16 w-16 rounded-lg object-cover border border-[#243424]"
+                      />
+                      <div className="flex-1 min-w-0">
+                        <p className="truncate text-xs font-bold text-white">
+                          {screenshotFile?.name}
+                        </p>
+                        <p className="text-[11px] text-[#24D800]">
+                          {locale === "ar" ? "تم إرفاق الصورة" : "Screenshot attached"}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
+                          setScreenshotFile(null);
+                          setScreenshotPreview(null);
+                        }}
+                        className="rounded-full p-1.5 text-[#94A394] hover:bg-white/10 hover:text-red-400"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ) : (
+                    <label className="flex cursor-pointer items-center justify-center gap-2 rounded-xl border border-dashed border-[#D9FF00]/50 bg-[#111611] px-4 py-3 text-xs font-extrabold text-[#D9FF00] hover:bg-[#161E16] transition">
+                      <Upload className="h-4 w-4" />
+                      <span>
+                        {locale === "ar"
+                          ? "ارفع سكرين شوت التحويل *"
+                          : "Upload Transfer Screenshot *"}
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handleScreenshotChange}
+                        className="hidden"
+                      />
+                    </label>
+                  )}
+
+                  {screenshotError && (
+                    <p className="text-xs font-bold text-red-400">{screenshotError}</p>
+                  )}
+                </div>
+              )}
             </div>
           </div>
 
@@ -266,11 +391,18 @@ export default function CheckoutPage() {
                     {zone.name[locale]}
                   </span>
                   <span className="font-bold text-[#D9FF00]">
-                    {shippingFee === 0
-                      ? locale === "ar"
-                        ? "مجاني"
-                        : "FREE"
-                      : formatEGP(shippingFee, locale)}
+                    {shippingFee === 0 ? (
+                      locale === "ar" ? "مجاني" : "FREE"
+                    ) : paymentMethod === "wallet" && baseShippingFee > shippingFee ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="line-through text-xs text-[#667766]">
+                          {formatEGP(baseShippingFee, locale)}
+                        </span>
+                        <span>{formatEGP(shippingFee, locale)}</span>
+                      </span>
+                    ) : (
+                      formatEGP(shippingFee, locale)
+                    )}
                   </span>
                 </div>
               </div>

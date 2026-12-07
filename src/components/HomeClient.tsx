@@ -702,7 +702,8 @@ export function HomeClient() {
                   Fast Delivery Call Us :{" "}
                   <a
                     href={`tel:${STORE_INFO.phoneRaw}`}
-                    className="text-[#D9FF00] underline underline-offset-4 hover:text-white"
+                    dir="ltr"
+                    className="inline-block text-[#D9FF00] underline underline-offset-4 hover:text-white tabular-nums"
                   >
                     {STORE_INFO.phoneDisplay}
                   </a>
@@ -717,7 +718,9 @@ export function HomeClient() {
                   className="inline-flex items-center gap-2 rounded-full bg-[#D9FF00] px-5 py-2.5 text-xs sm:text-sm font-black text-[#070A07] shadow-md transition hover:bg-white"
                 >
                   <PhoneCall className="h-4 w-4" />
-                  <span>{STORE_INFO.phoneDisplay}</span>
+                  <span dir="ltr" className="tabular-nums">
+                    {STORE_INFO.phoneDisplay}
+                  </span>
                 </a>
                 <a
                   href={STORE_INFO.mapsUrl}

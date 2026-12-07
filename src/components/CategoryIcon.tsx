@@ -26,37 +26,37 @@ export function CategoryIcon({
 }) {
   switch (name) {
     case "Flame":
-      return <Flame className={className} strokeWidth={1.7} />;
+      return <Flame className={className} strokeWidth={1.25} />;
     case "Zap":
-      return <Zap className={className} strokeWidth={1.7} />;
+      return <Zap className={className} strokeWidth={1.25} />;
     case "Dumbbell":
-      return <Dumbbell className={className} strokeWidth={1.7} />;
+      return <Dumbbell className={className} strokeWidth={1.25} />;
     case "Bolt":
-      return <Bolt className={className} strokeWidth={1.7} />;
+      return <Bolt className={className} strokeWidth={1.25} />;
     case "Atom":
-      return <Atom className={className} strokeWidth={1.7} />;
+      return <Atom className={className} strokeWidth={1.25} />;
     case "TrendingUp":
-      return <TrendingUp className={className} strokeWidth={1.7} />;
+      return <TrendingUp className={className} strokeWidth={1.25} />;
     case "UtensilsCrossed":
-      return <UtensilsCrossed className={className} strokeWidth={1.7} />;
+      return <UtensilsCrossed className={className} strokeWidth={1.25} />;
     case "Award":
-      return <Award className={className} strokeWidth={1.7} />;
+      return <Award className={className} strokeWidth={1.25} />;
     case "Scale":
-      return <Scale className={className} strokeWidth={1.7} />;
+      return <Scale className={className} strokeWidth={1.25} />;
     case "HeartPulse":
-      return <HeartPulse className={className} strokeWidth={1.7} />;
+      return <HeartPulse className={className} strokeWidth={1.25} />;
     case "Cookie":
-      return <Cookie className={className} strokeWidth={1.7} />;
+      return <Cookie className={className} strokeWidth={1.25} />;
     case "Shield":
-      return <Shield className={className} strokeWidth={1.7} />;
+      return <Shield className={className} strokeWidth={1.25} />;
     case "Layers":
-      return <Layers className={className} strokeWidth={1.7} />;
+      return <Layers className={className} strokeWidth={1.25} />;
     default:
-      return <Package className={className} strokeWidth={1.7} />;
+      return <Package className={className} strokeWidth={1.25} />;
   }
 }
 
-/** Single unified icon renderer — ALL icons share identical crisp white monochrome color */
+/** Single unified icon renderer — ALL icons share identical thin line-art weight & brightness */
 export function CategoryGraphic({
   category,
   locale,
@@ -72,9 +72,14 @@ export function CategoryGraphic({
       <img
         src={category.railIconImage}
         alt={category.name[locale]}
-        className={`${dim} shrink-0 object-contain brightness-0 invert opacity-90`}
+        className={`${dim} shrink-0 object-contain brightness-0 invert opacity-95`}
       />
     );
   }
-  return <CategoryIcon name={category.iconName} className={`${dim} shrink-0 text-white opacity-90`} />;
+  return (
+    <CategoryIcon
+      name={category.iconName}
+      className={`${dim} shrink-0 text-white opacity-95`}
+    />
+  );
 }

@@ -1,17 +1,20 @@
 "use client";
 
-import React from "react";
+import React, { useRef } from "react";
 import Link from "next/link";
 import {
   Truck,
-  CreditCard,
+  ShieldCheck,
   Headphones,
   RotateCcw,
   Menu,
   ShoppingBag,
   ShoppingCart,
+  Wallet,
+  Banknote,
 } from "lucide-react";
 import { LionLogo } from "./Logo";
+import { FooterLiquidCanvas } from "./FooterLiquidCanvas";
 import { useStore } from "@/context/StoreContext";
 import { STORE_INFO } from "@/data/stores";
 import {
@@ -23,6 +26,31 @@ import {
 
 export function Footer() {
   const { locale, t, cartCount, openCart, setMobileMenuOpen } = useStore();
+  const pointerRef = useRef<{
+    x: number;
+    y: number;
+    active: boolean;
+    ripples: Array<{ x: number; y: number; r: number; alpha: number }>;
+  }>({ x: 0, y: 0, active: false, ripples: [] });
+  const lastRippleRef = useRef(0);
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    pointerRef.current.x = x;
+    pointerRef.current.y = y;
+    pointerRef.current.active = true;
+
+    const now = performance.now();
+    if (now - lastRippleRef.current > 90) {
+      lastRippleRef.current = now;
+      pointerRef.current.ripples.push({ x, y, r: 8, alpha: 0.32 });
+      if (pointerRef.current.ripples.length > 8) {
+        pointerRef.current.ripples.shift();
+      }
+    }
+  };
 
   return (
     <>
@@ -41,7 +69,7 @@ export function Footer() {
             </div>
             <div className="flex items-center gap-3">
               <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
-                <CreditCard className="h-5 w-5" />
+                <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
                 <p className="text-sm font-extrabold">{t.trustOnlinePayment}</p>
@@ -69,9 +97,16 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Main 4-Column Obsidian Footer */}
-        <div className="border-t border-[#1E2A1E] bg-[#0B0F0B] text-white">
-          <div className="mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
+        {/* Main 4-Column Obsidian Footer with Interactive Liquid Canvas */}
+        <div
+          onPointerMove={handlePointerMove}
+          onPointerLeave={() => {
+            pointerRef.current.active = false;
+          }}
+          className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white"
+        >
+          <FooterLiquidCanvas pointerRef={pointerRef} />
+          <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}
               <div className="space-y-4">
@@ -216,7 +251,8 @@ export function Footer() {
                     </span>
                     <a
                       href={`tel:${STORE_INFO.phoneRaw}`}
-                      className="text-sm font-extrabold text-[#D9FF00]"
+                      dir="ltr"
+                      className="inline-block text-sm font-extrabold text-[#D9FF00] tabular-nums"
                     >
                       {STORE_INFO.phoneDisplay}
                     </a>
@@ -232,16 +268,15 @@ export function Footer() {
             {/* Bottom Payment Strip & Copyright */}
             <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-[#1A241A] pt-6 md:flex-row md:pe-16">
               <div className="flex flex-wrap items-center justify-center gap-2">
-                <img
-                  src="/images/mfs/payment-strip.png"
-                  alt="Visa Mastercard Meeza valU Souhoola Halan"
-                  className="h-8 w-auto rounded-lg bg-white px-2 py-1 object-contain"
-                />
-                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#070A07]">
-                  Apple Pay
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#243424] bg-[#111611] px-3.5 py-1.5 text-[11px] font-extrabold text-white">
+                  <Banknote className="h-3.5 w-3.5 text-[#D9FF00]" />
+                  {locale === "ar" ? "الدفع عند الاستلام" : "Cash on Delivery"}
                 </span>
-                <span className="rounded-md bg-white px-2.5 py-1 text-[10px] font-extrabold text-[#070A07]">
-                  Sympl
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D9FF00]/40 bg-[#0B3D1C]/40 px-3.5 py-1.5 text-[11px] font-extrabold text-[#D9FF00]">
+                  <Wallet className="h-3.5 w-3.5" />
+                  {locale === "ar"
+                    ? "محفظة إلكترونية (خصم 50% توصيل)"
+                    : "E-Wallet (50% Off Delivery)"}
                 </span>
               </div>
               <p className="text-xs text-[#94A394]">{t.rightsReserved}</p>
