@@ -4,32 +4,63 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS, formatEGP } from "@/data/catalog";
+import { formatEGP } from "@/data/catalog";
 import { FREE_SHIPPING_THRESHOLD } from "@/data/stores";
+import { API_URL } from "@/lib/backend";
 import { ProductCard } from "@/components/ProductCard";
 
 export default function CartPage() {
-  const { locale, t, cart, cartSubtotal, updateCartQty, removeFromCart } = useStore();
+  const { locale, t, cart, cartSubtotal, updateCartQty, removeFromCart, products: PRODUCTS } = useStore();
   const [coupon, setCoupon] = useState("");
-  const [discountRate, setDiscountRate] = useState(0);
+  const [discountAmount, setDiscountAmount] = useState(0);
   const [couponMsg, setCouponMsg] = useState("");
+  const [couponError, setCouponError] = useState(false);
+  const [couponLoading, setCouponLoading] = useState(false);
 
-  const handleApplyCoupon = (e: React.FormEvent) => {
+  const handleApplyCoupon = async (e: React.FormEvent) => {
     e.preventDefault();
     const code = coupon.trim().toUpperCase();
-    if (code === "LION10") {
-      setDiscountRate(0.1);
-      setCouponMsg(locale === "ar" ? "تم تطبيق خصم 10%" : "10% discount applied!");
-    } else if (code === "GREEN20") {
-      setDiscountRate(0.2);
-      setCouponMsg(locale === "ar" ? "تم تطبيق خصم 20%" : "20% discount applied!");
-    } else {
-      setDiscountRate(0);
-      setCouponMsg(locale === "ar" ? "كود غير صالح (جرب LION10)" : "Invalid code (try LION10)");
+    if (!code) return;
+    setCouponLoading(true);
+    setCouponError(false);
+    try {
+      const res = await fetch(`${API_URL}/coupons/validate`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ code, subtotal: cartSubtotal }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setDiscountAmount(0);
+        setCouponError(true);
+        localStorage.removeItem("lf_applied_coupon");
+        setCouponMsg(
+          data?.message ||
+            (locale === "ar" ? "كود غير صالح أو منتهي الصلاحية" : "Invalid or expired coupon")
+        );
+      } else {
+        setDiscountAmount(data.discountAmount);
+        setCouponError(false);
+        localStorage.setItem(
+          "lf_applied_coupon",
+          JSON.stringify({ code: data.coupon.code, discountAmount: data.discountAmount })
+        );
+        setCouponMsg(
+          locale === "ar"
+            ? `تم تطبيق الكوبون ${data.coupon.code} — خصم ${formatEGP(data.discountAmount, locale)}`
+            : `Coupon ${data.coupon.code} applied — saved ${formatEGP(data.discountAmount, locale)}`
+        );
+      }
+    } catch {
+      setCouponError(true);
+      setCouponMsg(
+        locale === "ar" ? "تعذر الاتصال بالسيرفر للتحقق من الكوبون" : "Could not validate coupon"
+      );
+    } finally {
+      setCouponLoading(false);
     }
   };
 
-  const discountAmount = cartSubtotal * discountRate;
   const totalAfterDiscount = Math.max(0, cartSubtotal - discountAmount);
   const crossSell = PRODUCTS.slice(0, 4);
 

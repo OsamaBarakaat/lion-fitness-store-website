@@ -40,6 +40,19 @@ export default function CheckoutPage() {
   const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem("lf_applied_coupon");
+      if (saved) {
+        const parsed = JSON.parse(saved);
+        if (parsed?.code && typeof parsed?.discountAmount === "number") {
+          setAppliedCoupon(parsed);
+          setCouponInput(parsed.code);
+        }
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (screenshotPreview) URL.revokeObjectURL(screenshotPreview);
     };
@@ -161,6 +174,7 @@ export default function CheckoutPage() {
       // Fallback gracefully if backend offline
     }
 
+    localStorage.removeItem("lf_applied_coupon");
     setOrderId(generated);
     clearCart();
   };
