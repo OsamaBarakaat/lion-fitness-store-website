@@ -12,11 +12,12 @@ import {
 } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { ORIGINS, formatEGP } from "@/data/catalog";
+import { API_URL, mapApiProduct } from "@/lib/backend";
 import { ProductCard } from "./ProductCard";
-import { ProductVertical } from "@/types/store";
+import { Product, ProductVertical } from "@/types/store";
 
 export function ShopClient() {
-  const { locale, t, products: PRODUCTS, categories: CATEGORIES, brands: BRANDS } = useStore();
+  const { locale, t, products: fallbackProducts, categories: CATEGORIES, brands: BRANDS } = useStore();
   const searchParams = useSearchParams();
 
   const initialQuery = searchParams.get("q") || "";
@@ -35,6 +36,7 @@ export function ShopClient() {
   const [sortBy, setSortBy] = useState<
     "popularity" | "rating" | "latest" | "price-asc" | "price-desc"
   >("popularity");
+  const [page, setPage] = useState(1);
   const [perPage, setPerPage] = useState(12);
   const [gridCols, setGridCols] = useState<1 | 3 | 4>(4);
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
@@ -42,54 +44,21 @@ export function ShopClient() {
   const [brandsOpen, setBrandsOpen] = useState(true);
   const [originOpen, setOriginOpen] = useState(true);
 
+  const [visibleProducts, setVisibleProducts] = useState<Product[]>(fallbackProducts);
+  const [totalItems, setTotalItems] = useState(fallbackProducts.length);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     setSelectedCategory(searchParams.get("category") || "");
     setSelectedBrand(searchParams.get("brand") || "");
     setSelectedVertical((searchParams.get("vertical") as ProductVertical | "") || "");
+    setPage(1);
   }, [searchParams]);
 
-  const filteredProducts = useMemo(() => {
-    const q = initialQuery.trim().toLowerCase();
-    const list = PRODUCTS.filter((p) => {
-      const activePrice = p.salePrice ?? p.price;
-      if (activePrice > appliedMaxPrice) return false;
-      if (selectedVertical && p.vertical !== selectedVertical) return false;
-      if (selectedBrand && p.brandSlug !== selectedBrand) return false;
-      if (selectedOrigin && p.originCode !== selectedOrigin) return false;
-      if (selectedCategory) {
-        if (selectedCategory === "hot-deals") {
-          if (!p.isHotDeal) return false;
-        } else if (selectedCategory === "bundles") {
-          if (!p.isBundle) return false;
-        } else if (p.categorySlug !== selectedCategory) {
-          return false;
-        }
-      }
-      if (q) {
-        const hay = `${p.name.en} ${p.name.ar} ${p.brandName} ${p.categoryName.en} ${p.categoryName.ar} ${p.tags.join(" ")}`.toLowerCase();
-        if (!hay.includes(q)) return false;
-      }
-      return true;
-    });
-
-    switch (sortBy) {
-      case "rating":
-        return [...list].sort((a, b) => b.rating - a.rating);
-      case "price-asc":
-        return [...list].sort(
-          (a, b) => (a.salePrice ?? a.price) - (b.salePrice ?? b.price)
-        );
-      case "price-desc":
-        return [...list].sort(
-          (a, b) => (b.salePrice ?? b.price) - (a.salePrice ?? a.price)
-        );
-      case "latest":
-        return [...list].sort(
-          (a, b) => Number(Boolean(b.isNewArrival)) - Number(Boolean(a.isNewArrival))
-        );
-      default:
-        return [...list].sort((a, b) => b.reviewCount - a.reviewCount);
-    }
+  // Reset to page 1 when filters/sort/perPage change
+  useEffect(() => {
+    setPage(1);
   }, [
     initialQuery,
     appliedMaxPrice,
@@ -98,9 +67,57 @@ export function ShopClient() {
     selectedOrigin,
     selectedCategory,
     sortBy,
+    perPage,
   ]);
 
-  const visibleProducts = filteredProducts.slice(0, perPage);
+  // Server-side Search, Filter, Sort & Pagination via NestJS API
+  useEffect(() => {
+    let active = true;
+    const params = new URLSearchParams();
+    params.set("page", String(page));
+    params.set("limit", String(perPage));
+    params.set("sort", sortBy);
+    if (appliedMaxPrice < 12000) params.set("maxPrice", String(appliedMaxPrice));
+    if (selectedVertical) params.set("vertical", selectedVertical);
+    if (selectedCategory) params.set("categorySlug", selectedCategory);
+    if (selectedBrand) params.set("brandSlug", selectedBrand);
+    if (selectedOrigin) params.set("originCode", selectedOrigin);
+    if (initialQuery.trim()) params.set("q", initialQuery.trim());
+
+    setLoading(true);
+    fetch(`${API_URL}/products?${params.toString()}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        if (Array.isArray(data.items)) {
+          setVisibleProducts(data.items.map(mapApiProduct));
+          setTotalItems(data.total ?? data.items.length);
+          setTotalPages(data.totalPages ?? 1);
+        }
+      })
+      .catch(() => {
+        // Fallback if backend is unreachable
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, [
+    page,
+    perPage,
+    sortBy,
+    appliedMaxPrice,
+    selectedVertical,
+    selectedCategory,
+    selectedBrand,
+    selectedOrigin,
+    initialQuery,
+  ]);
+
+  const filteredProducts = { length: totalItems };
 
   const resetFilters = () => {
     setSelectedCategory("");
@@ -382,7 +399,16 @@ export function ShopClient() {
             </div>
           </div>
 
-          {visibleProducts.length === 0 ? (
+          {loading ? (
+            <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4">
+              {Array.from({ length: 8 }).map((_, idx) => (
+                <div
+                  key={idx}
+                  className="h-80 rounded-3xl border border-[#1E2A1E] bg-[#111611] animate-pulse"
+                />
+              ))}
+            </div>
+          ) : visibleProducts.length === 0 ? (
             <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-12 text-center">
               <p className="mb-4 text-sm font-bold text-[#94A394]">{t.noSearchResults}</p>
               <button
@@ -394,19 +420,56 @@ export function ShopClient() {
               </button>
             </div>
           ) : (
-            <div
-              className={`grid gap-4 ${
-                gridCols === 1
-                  ? "grid-cols-1"
-                  : gridCols === 3
-                  ? "grid-cols-2 md:grid-cols-3"
-                  : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
-              }`}
-            >
-              {visibleProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <>
+              <div
+                className={`grid gap-4 ${
+                  gridCols === 1
+                    ? "grid-cols-1"
+                    : gridCols === 3
+                    ? "grid-cols-2 md:grid-cols-3"
+                    : "grid-cols-2 md:grid-cols-3 lg:grid-cols-4"
+                }`}
+              >
+                {visibleProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <div className="mt-8 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    disabled={page <= 1}
+                    onClick={() => setPage((p) => Math.max(1, p - 1))}
+                    className="rounded-full border border-[#243424] bg-[#111611] px-4 py-2 text-xs font-bold text-white hover:border-[#D9FF00] disabled:opacity-40"
+                  >
+                    {locale === "ar" ? "السابق" : "Prev"}
+                  </button>
+                  {Array.from({ length: totalPages }, (_, i) => i + 1).map((pNum) => (
+                    <button
+                      key={pNum}
+                      type="button"
+                      onClick={() => setPage(pNum)}
+                      className={`h-9 w-9 rounded-full text-xs font-black transition ${
+                        pNum === page
+                          ? "bg-[#D9FF00] text-[#070A07]"
+                          : "border border-[#243424] bg-[#111611] text-white hover:border-[#D9FF00]"
+                      }`}
+                    >
+                      {pNum}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    disabled={page >= totalPages}
+                    onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+                    className="rounded-full border border-[#243424] bg-[#111611] px-4 py-2 text-xs font-bold text-white hover:border-[#D9FF00] disabled:opacity-40"
+                  >
+                    {locale === "ar" ? "التالي" : "Next"}
+                  </button>
+                </div>
+              )}
+            </>
           )}
         </div>
       </div>

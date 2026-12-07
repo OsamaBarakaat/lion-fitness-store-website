@@ -3,10 +3,9 @@
 import React from "react";
 import { ArrowUpRight, Clock, CreditCard, MapPin, Phone, ShoppingBag } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { STORE_BRANCHES } from "@/data/stores";
 
 export default function StoresPage() {
-  const { locale, t } = useStore();
+  const { locale, t, branches: STORE_BRANCHES } = useStore();
 
   return (
     <div className="mx-auto max-w-[1440px] px-3 py-8 sm:px-6 lg:px-8 space-y-8">

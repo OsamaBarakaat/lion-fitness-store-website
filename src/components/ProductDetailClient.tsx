@@ -20,14 +20,17 @@ import {
 } from "lucide-react";
 import { Product } from "@/types/store";
 import { useStore } from "@/context/StoreContext";
-import { PRODUCTS, formatEGP } from "@/data/catalog";
-import { SHIPPING_ZONES, STORE_BRANCHES } from "@/data/stores";
+import { formatEGP } from "@/data/catalog";
+import { SHIPPING_ZONES } from "@/data/stores";
+import { API_URL, mapApiProduct } from "@/lib/backend";
 import { ProductCard } from "./ProductCard";
 
-export function ProductDetailClient({ product }: { product: Product }) {
+export function ProductDetailClient({ product: initialProduct }: { product: Product }) {
   const {
     locale,
     t,
+    products: PRODUCTS,
+    branches: STORE_BRANCHES,
     addToCart,
     toggleWishlist,
     isWishlisted,
@@ -35,6 +38,16 @@ export function ProductDetailClient({ product }: { product: Product }) {
     isCompared,
   } = useStore();
   const router = useRouter();
+  const [product, setProduct] = useState<Product>(initialProduct);
+
+  useEffect(() => {
+    fetch(`${API_URL}/products/${initialProduct.slug}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && data.id) setProduct(mapApiProduct(data));
+      })
+      .catch(() => {});
+  }, [initialProduct.slug]);
 
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [selectedVariantId, setSelectedVariantId] = useState<string | null>(

@@ -18,7 +18,9 @@ import {
 import { LionLogo } from "./Logo";
 import { useStore } from "@/context/StoreContext";
 import { formatEGP } from "@/data/catalog";
+import { API_URL, mapApiProduct } from "@/lib/backend";
 import { NAV_ITEMS } from "@/data/navigation";
+import { Product } from "@/types/store";
 
 export function Header() {
   const {
@@ -63,18 +65,39 @@ export function Header() {
     return () => document.removeEventListener("mousedown", handleOutside);
   }, []);
 
-  const searchResults = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    if (!q) return [];
-    return PRODUCTS.filter(
-      (p) =>
-        p.name.en.toLowerCase().includes(q) ||
-        p.name.ar.toLowerCase().includes(q) ||
-        p.brandName.toLowerCase().includes(q) ||
-        p.categoryName.en.toLowerCase().includes(q) ||
-        p.categoryName.ar.toLowerCase().includes(q) ||
-        p.tags.some((tag) => tag.toLowerCase().includes(q))
-    ).slice(0, 8);
+  const [searchResults, setSearchResults] = useState<Product[]>([]);
+
+  useEffect(() => {
+    const q = query.trim();
+    if (!q) {
+      setSearchResults([]);
+      return;
+    }
+    const timer = setTimeout(() => {
+      fetch(`${API_URL}/products?q=${encodeURIComponent(q)}&limit=8`, {
+        cache: "no-store",
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && Array.isArray(data.items)) {
+            setSearchResults(data.items.map(mapApiProduct));
+          } else if (Array.isArray(data)) {
+            setSearchResults(data.map(mapApiProduct));
+          }
+        })
+        .catch(() => {
+          const ql = q.toLowerCase();
+          setSearchResults(
+            PRODUCTS.filter(
+              (p) =>
+                p.name.en.toLowerCase().includes(ql) ||
+                p.name.ar.toLowerCase().includes(ql) ||
+                p.brandName.toLowerCase().includes(ql)
+            ).slice(0, 8)
+          );
+        });
+    }, 220);
+    return () => clearTimeout(timer);
   }, [query, PRODUCTS]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {

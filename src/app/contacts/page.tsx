@@ -3,10 +3,9 @@
 import React, { useState } from "react";
 import { Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
-import { STORE_INFO } from "@/data/stores";
 
 export default function ContactsPage() {
-  const { locale, t } = useStore();
+  const { locale, t, siteSettings: STORE_INFO } = useStore();
   const [sent, setSent] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -34,7 +33,11 @@ export default function ContactsPage() {
               </div>
               <div>
                 <p className="text-xs text-[#94A394]">{t.supportLabel}</p>
-                <a href={`tel:${STORE_INFO.phoneRaw}`} className="text-sm font-extrabold text-white">
+                <a
+                  href={`tel:${STORE_INFO.phoneRaw}`}
+                  dir="ltr"
+                  className="inline-block text-sm font-extrabold text-white tabular-nums"
+                >
                   {STORE_INFO.phoneDisplay}
                 </a>
               </div>
@@ -77,7 +80,9 @@ export default function ContactsPage() {
               </div>
               <div>
                 <p className="text-xs text-[#94A394]">Flagship</p>
-                <p className="text-xs font-bold text-white">{STORE_INFO.locationName}</p>
+                <p className="text-xs font-bold text-white">
+                  {locale === "ar" ? STORE_INFO.locationNameAr : STORE_INFO.locationNameEn}
+                </p>
               </div>
             </div>
           </div>
