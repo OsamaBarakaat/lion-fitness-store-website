@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { cookies } from "next/headers";
 import { Alexandria, Manrope } from "next/font/google";
 import "./globals.css";
 import { StoreProvider } from "@/context/StoreContext";
@@ -27,19 +28,24 @@ export const metadata: Metadata = {
     "Egypt's premier destination for certified sports supplements, fresh macro-counted healthy meals, and pro-grade fitness equipment.",
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const cookieStore = await cookies();
+  const cookieLocale = cookieStore.get("lf_locale")?.value;
+  const initialLocale = cookieLocale === "ar" ? "ar" : "en";
+  const initialDir = initialLocale === "ar" ? "rtl" : "ltr";
+
   return (
     <html
-      lang="en"
-      dir="ltr"
+      lang={initialLocale}
+      dir={initialDir}
       className={`${alexandria.variable} ${manrope.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col bg-[#070A07] text-[#E5EAE5]">
-        <StoreProvider>
+        <StoreProvider initialLocale={initialLocale}>
           <Preloader />
           <CategoryRail />
           <Header />

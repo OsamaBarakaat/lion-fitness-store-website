@@ -121,8 +121,14 @@ const DEFAULT_SITE_SETTINGS: ApiSiteSettings = {
   showBranchSection: true,
 };
 
-export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [locale, setLocaleState] = useState<Locale>("en");
+export function StoreProvider({
+  children,
+  initialLocale = "en",
+}: {
+  children: React.ReactNode;
+  initialLocale?: Locale;
+}) {
+  const [locale, setLocaleState] = useState<Locale>(initialLocale);
   const [products, setProducts] = useState<Product[]>(PRODUCTS);
   const [categories, setCategories] = useState<Category[]>(CATEGORIES);
   const [brands, setBrands] = useState<Brand[]>(BRANDS);
@@ -144,9 +150,13 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
+      const hasCookie = document.cookie
+        .split(";")
+        .some((c) => c.trim().startsWith("lf_locale="));
       const savedLocale = localStorage.getItem(STORAGE_KEYS.locale) as Locale | null;
-      if (savedLocale === "en" || savedLocale === "ar") {
+      if (!hasCookie && (savedLocale === "en" || savedLocale === "ar")) {
         setLocaleState(savedLocale);
+        document.cookie = `lf_locale=${savedLocale}; path=/; max-age=31536000; SameSite=Lax`;
       }
       const savedCart = localStorage.getItem(STORAGE_KEYS.cart);
       if (savedCart) setCart(JSON.parse(savedCart));
@@ -318,6 +328,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dir = dir;
     try {
       localStorage.setItem(STORAGE_KEYS.locale, locale);
+      document.cookie = `lf_locale=${locale}; path=/; max-age=31536000; SameSite=Lax`;
     } catch {}
   }, [locale, dir, hydrated]);
 
