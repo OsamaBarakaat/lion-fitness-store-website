@@ -32,14 +32,30 @@ export function Footer() {
     ripples: Array<{ x: number; y: number; r: number; alpha: number }>;
   }>({ x: 0, y: 0, active: false, ripples: [] });
   const lastRippleRef = useRef(0);
+  const lingerTimeoutRef = useRef<number | null>(null);
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
+  const updatePointerAt = (
+    clientX: number,
+    clientY: number,
+    el: HTMLDivElement,
+    linger = false
+  ) => {
+    const rect = el.getBoundingClientRect();
+    const x = clientX - rect.left;
+    const y = clientY - rect.top;
     pointerRef.current.x = x;
     pointerRef.current.y = y;
     pointerRef.current.active = true;
+
+    if (lingerTimeoutRef.current) {
+      window.clearTimeout(lingerTimeoutRef.current);
+      lingerTimeoutRef.current = null;
+    }
+    if (linger) {
+      lingerTimeoutRef.current = window.setTimeout(() => {
+        pointerRef.current.active = false;
+      }, 850);
+    }
 
     const now = performance.now();
     if (now - lastRippleRef.current > 90) {
@@ -49,6 +65,20 @@ export function Footer() {
         pointerRef.current.ripples.shift();
       }
     }
+  };
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    updatePointerAt(e.clientX, e.clientY, e.currentTarget, e.pointerType !== "mouse");
+  };
+
+  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    updatePointerAt(e.clientX, e.clientY, e.currentTarget, true);
+  };
+
+  const handleTouchStartOrMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+    updatePointerAt(touch.clientX, touch.clientY, e.currentTarget, true);
   };
 
   return (
@@ -98,10 +128,13 @@ export function Footer() {
 
         {/* Main 4-Column Obsidian Footer with Interactive Liquid Canvas */}
         <div
+          onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerLeave={() => {
             pointerRef.current.active = false;
           }}
+          onTouchStart={handleTouchStartOrMove}
+          onTouchMove={handleTouchStartOrMove}
           className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white"
         >
           <FooterLiquidCanvas pointerRef={pointerRef} />
