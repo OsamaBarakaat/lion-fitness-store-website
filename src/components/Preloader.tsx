@@ -15,7 +15,7 @@ export function Preloader() {
   const [phase, setPhase] = useState<Phase>("loading");
   const [minElapsed, setMinElapsed] = useState(false);
   const [flyTransform, setFlyTransform] = useState<string>(
-    "translate3d(0px, 0px, 0) scale(2.2)"
+    "translate3d(0px, 0px, 0) scale(4.4)"
   );
 
   const logoWrapRef = useRef<HTMLDivElement>(null);
@@ -150,7 +150,7 @@ export function Preloader() {
 
         {/* Minimal dark progress bar under the icon on #D9FF00, fades out on flight */}
         <div
-          className={`absolute top-full mt-4 h-0.5 w-14 overflow-hidden rounded-full bg-black/15 transition-opacity duration-200 ${
+          className={`absolute top-full mt-3 h-[1.5px] w-8 overflow-hidden rounded-full bg-black/15 transition-opacity duration-200 ${
             isFlying ? "opacity-0" : "opacity-100"
           }`}
         >
