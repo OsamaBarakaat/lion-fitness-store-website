@@ -121,12 +121,12 @@ export default function AccountPage() {
               : `Welcome, ${displayName}`}
           </h1>
           <p className="mt-1 text-xs text-[#D9FF00]" dir="ltr">
-            {authUser.email} • {authUser.provider}
+            {authUser.email}
           </p>
           <p className="mt-2 text-xs text-[#94A394]">
             {locale === "ar"
-              ? "حسابك متصل بنجاح مع سيرفر NestJS و Supabase."
-              : "Your account is connected to the NestJS + Supabase backend."}
+              ? "حسابك مفعّل وجاهز للتسوق ومتابعة طلباتك ومفضلتك."
+              : "Your account is active and ready for shopping, orders, and wishlist."}
           </p>
           <button
             type="button"
