@@ -46,7 +46,6 @@ export function CategoryRail() {
   const [isHovered, setIsHovered] = useState(false);
   const [hoveredCategory, setHoveredCategory] = useState<Category | null>(null);
   const [mobileTab, setMobileTab] = useState<"categories" | "menu">("categories");
-  const [expandedMobileCatId, setExpandedMobileCatId] = useState<string | null>(null);
   const [expandedMobileNavId, setExpandedMobileNavId] = useState<string | null>(null);
 
   const desktopExpanded = isHovered || isCategoryDrawerOpen;
@@ -190,21 +189,6 @@ export function CategoryRail() {
                   {locale === "ar" ? "عرض الكل" : "View all"} ({activeFlyoutCat.count})
                 </Link>
               </div>
-
-              {activeFlyoutCat.subcategories && activeFlyoutCat.subcategories.length > 0 && (
-                <div className="flex flex-wrap gap-2">
-                  {activeFlyoutCat.subcategories.map((sub) => (
-                    <Link
-                      key={sub.label.en}
-                      href={getCategoryHref(activeFlyoutCat)}
-                      onClick={closeDesktopSidebar}
-                      className="rounded-lg border border-[#243424] bg-[#0B100B] px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wide text-white/90 transition hover:border-[#D9FF00] hover:text-[#D9FF00]"
-                    >
-                      {sub.label[locale]}
-                    </Link>
-                  ))}
-                </div>
-              )}
 
               <div className="flex items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#243424] bg-gradient-to-r from-[#0B3D1C]/60 to-[#141E14] p-4">
                 <div className="space-y-2.5">
@@ -353,67 +337,20 @@ export function CategoryRail() {
           <div className="flex-1 overflow-y-auto divide-y divide-[#1A241A]">
             {mobileTab === "categories" ? (
               <>
-                {liveCategories.map((cat) => {
-                  const isOpen = expandedMobileCatId === cat.id;
-                  return (
-                    <div key={cat.id}>
-                      <div className="flex items-center justify-between">
-                        <Link
-                          href={getCategoryHref(cat)}
-                          onClick={() => setMobileMenuOpen(false)}
-                          className={`flex flex-1 items-center gap-3 px-4 py-3 text-xs font-semibold transition ${
-                            isOpen ? "text-[#D9FF00]" : "text-white/90"
-                          }`}
-                        >
-                          <CategoryGraphic category={cat} locale={locale} size="sm" />
-                          <span>{cat.name[locale]}</span>
-                        </Link>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setExpandedMobileCatId((prev) =>
-                              prev === cat.id ? null : cat.id
-                            )
-                          }
-                          aria-label="Expand subcategories"
-                          className="border-s border-[#1A241A] px-4 py-3 text-[#94A394] hover:text-[#D9FF00]"
-                        >
-                          {isOpen ? (
-                            <ChevronDown className="h-4 w-4" />
-                          ) : (
-                            <ChevronArrow className="h-4 w-4" />
-                          )}
-                        </button>
-                      </div>
-
-                      <div
-                        className={`overflow-hidden bg-[#111611] transition-all duration-250 ease-out ${
-                          isOpen ? "max-h-96 opacity-100" : "max-h-0 opacity-0"
-                        }`}
-                      >
-                        <div className="space-y-1 px-4 py-2.5">
-                          {cat.subcategories?.map((sub) => (
-                            <Link
-                              key={sub.label.en}
-                              href={getCategoryHref(cat)}
-                              onClick={() => setMobileMenuOpen(false)}
-                              className="block rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#94A394] hover:bg-[#192419] hover:text-[#D9FF00]"
-                            >
-                              • {sub.label[locale]}
-                            </Link>
-                          ))}
-                          <Link
-                            href={getCategoryHref(cat)}
-                            onClick={() => setMobileMenuOpen(false)}
-                            className="mt-1 inline-block text-[11px] font-extrabold text-[#D9FF00] underline"
-                          >
-                            {locale === "ar" ? "تصفح القسم" : "Shop All"} ({cat.count})
-                          </Link>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
+                {liveCategories.map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={getCategoryHref(cat)}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="flex items-center justify-between gap-3 px-4 py-3 text-xs font-semibold text-white/90 transition hover:text-[#D9FF00]"
+                  >
+                    <span className="flex items-center gap-3">
+                      <CategoryGraphic category={cat} locale={locale} size="sm" />
+                      <span>{cat.name[locale]}</span>
+                    </span>
+                    <ChevronArrow className="h-4 w-4 text-[#94A394]" />
+                  </Link>
+                ))}
 
                 <button
                   type="button"
