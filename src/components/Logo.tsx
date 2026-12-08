@@ -1,9 +1,18 @@
 import React from "react";
 
-export function LionLogo({ compact = false }: { compact?: boolean }) {
+export function LionLogo({
+  compact = false,
+  markTarget = false,
+}: {
+  compact?: boolean;
+  markTarget?: boolean;
+}) {
   return (
     <div className="flex items-center gap-2.5 select-none">
-      <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#D9FF00]/80 shadow-sm bg-[#D9FF00]">
+      <div
+        data-header-logo-icon={markTarget ? "true" : undefined}
+        className="relative h-10 w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#D9FF00]/80 shadow-sm bg-[#D9FF00]"
+      >
         <img
           src="/images/logo.jpg"
           alt="Lion Fitness Store Logo"

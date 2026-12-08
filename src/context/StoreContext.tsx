@@ -106,6 +106,7 @@ const DEFAULT_SITE_SETTINGS: ApiSiteSettings = {
   facebookUrl: STORE_INFO.facebookUrl,
   tiktokUrl: STORE_INFO.tiktokUrl,
   freeShippingThreshold: 4000,
+  showPreloader: true,
   showHeroCarousel: true,
   showAnnouncementSlider: true,
   announcementSliderSpeed: 38,

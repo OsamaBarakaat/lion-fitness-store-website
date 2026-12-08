@@ -49,6 +49,7 @@ export interface ApiSiteSettings {
   youtubeUrl?: string | null;
   freeShippingThreshold: number;
   shippingZones?: ShippingZone[];
+  showPreloader?: boolean;
   showHeroCarousel: boolean;
   showAnnouncementSlider: boolean;
   announcementSliderSpeed: number;

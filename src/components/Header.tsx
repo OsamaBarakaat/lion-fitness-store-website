@@ -129,8 +129,8 @@ export function Header() {
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:ps-20 lg:pe-8">
         {/* Top Row */}
         <div className="flex items-center justify-between gap-3 py-3 lg:gap-6">
-          <Link href="/" data-header-logo="true" className="shrink-0">
-            <LionLogo />
+          <Link href="/" className="shrink-0">
+            <LionLogo markTarget />
           </Link>
 
           {/* Dark Obsidian Pill Live Search Bar with Lion Volt Button */}
