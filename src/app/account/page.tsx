@@ -1,8 +1,15 @@
 "use client";
 
-import React, { useState } from "react";
-import { KeyRound, UserCheck } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { KeyRound, Package, UserCheck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { API_URL } from "@/lib/backend";
+import { formatEGP } from "@/data/catalog";
+import {
+  getOrderStatusInfo,
+  OrderTracker,
+  TrackedOrder,
+} from "@/components/OrderTracker";
 
 export default function AccountPage() {
   const {
@@ -27,6 +34,35 @@ export default function AccountPage() {
   const [forgotPhone, setForgotPhone] = useState("");
   const [message, setMessage] = useState<{ type: "ok" | "err"; text: string } | null>(null);
   const [submitting, setSubmitting] = useState(false);
+
+  const [trackParam, setTrackParam] = useState("");
+  const [myOrders, setMyOrders] = useState<TrackedOrder[]>([]);
+  const [ordersLoading, setOrdersLoading] = useState(false);
+  const [selectedOrder, setSelectedOrder] = useState<TrackedOrder | null>(null);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const tr = params.get("track");
+    if (tr) setTrackParam(tr);
+  }, []);
+
+  useEffect(() => {
+    if (!authUser) {
+      setMyOrders([]);
+      return;
+    }
+    setOrdersLoading(true);
+    const qs = new URLSearchParams();
+    if (authUser.id) qs.set("userId", authUser.id);
+    if (authUser.email) qs.set("email", authUser.email);
+    fetch(`${API_URL}/orders/customer?${qs.toString()}`, { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : []))
+      .then((data) => {
+        if (Array.isArray(data)) setMyOrders(data);
+      })
+      .catch(() => {})
+      .finally(() => setOrdersLoading(false));
+  }, [authUser]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -112,7 +148,7 @@ export default function AccountPage() {
   if (authUser) {
     const displayName = authUser.fullName || authUser.email.split("@")[0];
     return (
-      <div className="mx-auto max-w-3xl px-4 py-12">
+      <div className="mx-auto max-w-4xl px-4 py-10 space-y-6">
         <div className="rounded-3xl border border-[#243424] bg-[#111611] p-8 text-center">
           <UserCheck className="mx-auto mb-3 h-12 w-12 text-[#D9FF00]" />
           <h1 className="text-2xl font-black text-white">
@@ -131,11 +167,74 @@ export default function AccountPage() {
           <button
             type="button"
             onClick={logout}
-            className="mt-6 rounded-full bg-[#D9FF00] px-6 py-2.5 text-xs font-black text-[#070A07]"
+            className="mt-6 rounded-full bg-[#D9FF00] px-6 py-2.5 text-xs font-black text-[#070A07] cursor-pointer"
           >
             {locale === "ar" ? "تسجيل الخروج" : "Sign out"}
           </button>
         </div>
+
+        {/* My Orders List */}
+        <div className="rounded-3xl border border-[#1E2A1E] bg-[#111611] p-6 space-y-4">
+          <h2 className="text-lg font-black text-white flex items-center gap-2">
+            <Package className="h-5 w-5 text-[#D9FF00]" />
+            {locale === "ar" ? "طلباتي" : "My Orders"}
+          </h2>
+
+          {ordersLoading ? (
+            <p className="text-xs text-[#94A394]">
+              {locale === "ar" ? "جاري تحميل طلباتك..." : "Loading your orders..."}
+            </p>
+          ) : myOrders.length === 0 ? (
+            <p className="text-xs text-[#94A394]">
+              {locale === "ar"
+                ? "لا توجد طلبات مسجلة على هذا الحساب بعد. يمكنك تتبع أي طلب برقم الطلب أدناه."
+                : "No orders linked to this account yet. You can track any order by number below."}
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {myOrders.map((ord) => {
+                const st = getOrderStatusInfo(ord.status, locale);
+                return (
+                  <button
+                    key={ord.id}
+                    type="button"
+                    onClick={() => setSelectedOrder(ord)}
+                    className="w-full text-start rounded-2xl border border-[#243424] bg-[#0B100B] hover:border-[#D9FF00]/60 p-4 flex flex-wrap items-center justify-between gap-3 transition cursor-pointer"
+                  >
+                    <div className="space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          dir="ltr"
+                          className="text-xs font-black text-[#D9FF00] tabular-nums"
+                        >
+                          #{ord.orderNumber}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold ${st.cls}`}
+                        >
+                          <st.Icon className="h-3 w-3" />
+                          {st.label}
+                        </span>
+                      </div>
+                      <p className="text-[11px] text-[#94A394]" dir="ltr">
+                        {new Date(ord.createdAt).toLocaleDateString(
+                          locale === "ar" ? "ar-EG" : "en-GB"
+                        )}{" "}
+                        • {ord.items.length}{" "}
+                        {locale === "ar" ? "منتجات" : "items"}
+                      </p>
+                    </div>
+                    <span className="text-sm font-black text-white tabular-nums">
+                      {formatEGP(Number(ord.total), locale)}
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
+
+        <OrderTracker initialOrder={selectedOrder} initialCode={trackParam} />
       </div>
     );
   }
@@ -316,6 +415,10 @@ export default function AccountPage() {
                 : "Register"}
           </button>
         </form>
+      </div>
+
+      <div className="mt-8">
+        <OrderTracker initialCode={trackParam} />
       </div>
     </div>
   );

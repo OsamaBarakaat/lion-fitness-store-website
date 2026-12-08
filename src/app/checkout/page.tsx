@@ -17,7 +17,7 @@ import { formatEGP } from "@/data/catalog";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_ZONES, STORE_INFO } from "@/data/stores";
 
 export default function CheckoutPage() {
-  const { locale, t, cart, cartSubtotal, clearCart } = useStore();
+  const { locale, t, cart, cartSubtotal, clearCart, authUser } = useStore();
   const [zoneId, setZoneId] = useState("cairo-giza");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "wallet">("cod");
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -145,6 +145,8 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
+          userId: authUser?.id,
+          customerEmail: authUser?.email,
           customerName: fullName,
           customerPhone: phone,
           shippingZoneId: zoneId,
@@ -202,10 +204,16 @@ export default function CheckoutPage() {
               ? `رقم الطلب الخاص بك هو ${orderId}. سيتواصل معك فريق التوصيل قريباً.`
               : `Your order reference is ${orderId}. Our dispatch team will contact you shortly.`}
           </p>
-          <div className="mt-6 flex justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              href={`/account?track=${encodeURIComponent(orderId)}`}
+              className="rounded-full bg-[#D9FF00] px-7 py-3 text-sm font-black text-[#070A07] transition hover:bg-white"
+            >
+              {locale === "ar" ? "تتبع حالة الطلب" : "Track Order"}
+            </Link>
             <Link
               href="/shop"
-              className="rounded-full bg-[#D9FF00] px-7 py-3 text-sm font-black text-[#070A07] transition hover:bg-white"
+              className="rounded-full border border-[#243424] bg-[#0B100B] px-7 py-3 text-sm font-black text-white transition hover:border-[#D9FF00]"
             >
               {t.continueShopping}
             </Link>
