@@ -7,6 +7,7 @@ import { CategoryRail } from "@/components/CategoryRail";
 import { CartDrawer } from "@/components/CartDrawer";
 import { AccountDrawer } from "@/components/AccountDrawer";
 import { Footer } from "@/components/Footer";
+import { Preloader } from "@/components/Preloader";
 
 const alexandria = Alexandria({
   variable: "--font-alexandria",
@@ -39,6 +40,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col bg-[#070A07] text-[#E5EAE5]">
         <StoreProvider>
+          <Preloader />
           <CategoryRail />
           <Header />
           <main className="flex-1 lg:ps-14">{children}</main>

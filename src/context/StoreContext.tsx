@@ -47,6 +47,7 @@ interface StoreContextValue {
   heroSlides: ApiHeroSlide[];
   sliders: ApiSliderItem[];
   siteSettings: ApiSiteSettings;
+  catalogReady: boolean;
   // Auth (Email + Google + Facebook via Supabase)
   authUser: StoreAuthUser | null;
   authLoading: boolean;
@@ -128,6 +129,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const [heroSlides, setHeroSlides] = useState<ApiHeroSlide[]>([]);
   const [sliders, setSliders] = useState<ApiSliderItem[]>([]);
   const [siteSettings, setSiteSettings] = useState<ApiSiteSettings>(DEFAULT_SITE_SETTINGS);
+  const [catalogReady, setCatalogReady] = useState(false);
   const [authUser, setAuthUser] = useState<StoreAuthUser | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
@@ -187,6 +189,9 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       })
       .catch(() => {
         // Keep static fallback if backend is offline
+      })
+      .finally(() => {
+        setCatalogReady(true);
       });
   }, []);
 
@@ -423,6 +428,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     heroSlides,
     sliders,
     siteSettings,
+    catalogReady,
     authUser,
     authLoading,
     loginWithEmail,
