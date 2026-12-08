@@ -27,6 +27,7 @@ export default function AccountPage() {
   const [loginEmail, setLoginEmail] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [regName, setRegName] = useState("");
+  const [regPhone, setRegPhone] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [regPassword, setRegPassword] = useState("");
   const [showForgot, setShowForgot] = useState(false);
@@ -53,7 +54,7 @@ export default function AccountPage() {
     }
     setOrdersLoading(true);
     const qs = new URLSearchParams();
-    if (authUser.id) qs.set("userId", authUser.id);
+    if (authUser.id) qs.set("customerId", authUser.id);
     if (authUser.email) qs.set("email", authUser.email);
     fetch(`${API_URL}/orders/customer?${qs.toString()}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : []))
@@ -89,7 +90,7 @@ export default function AccountPage() {
     setMessage(null);
     setSubmitting(true);
     try {
-      const res = await registerWithEmail(regEmail, regPassword, regName);
+      const res = await registerWithEmail(regEmail, regPassword, regName, regPhone);
       if (res.requiresEmailConfirmation) {
         setMessage({
           type: "ok",
@@ -158,6 +159,7 @@ export default function AccountPage() {
           </h1>
           <p className="mt-1 text-xs text-[#D9FF00]" dir="ltr">
             {authUser.email}
+            {authUser.phone ? ` • ${authUser.phone}` : ""}
           </p>
           <p className="mt-2 text-xs text-[#94A394]">
             {locale === "ar"
@@ -374,6 +376,15 @@ export default function AccountPage() {
             onChange={(e) => setRegName(e.target.value)}
             placeholder={locale === "ar" ? "الاسم الكامل *" : "Full name *"}
             className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-4 py-2.5 text-sm text-white focus:border-[#D9FF00] focus:outline-none"
+          />
+          <input
+            type="tel"
+            required
+            dir="ltr"
+            value={regPhone}
+            onChange={(e) => setRegPhone(e.target.value)}
+            placeholder={locale === "ar" ? "رقم الهاتف * (010xxxxxxxx)" : "Phone number * (010xxxxxxxx)"}
+            className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-4 py-2.5 text-sm text-white focus:border-[#D9FF00] focus:outline-none tabular-nums"
           />
           <input
             type="email"

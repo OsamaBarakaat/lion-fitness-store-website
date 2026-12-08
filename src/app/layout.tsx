@@ -9,6 +9,7 @@ import { CartDrawer } from "@/components/CartDrawer";
 import { AccountDrawer } from "@/components/AccountDrawer";
 import { Footer } from "@/components/Footer";
 import { Preloader } from "@/components/Preloader";
+import { PhoneOnboardingModal } from "@/components/PhoneOnboardingModal";
 
 const alexandria = Alexandria({
   variable: "--font-alexandria",
@@ -47,6 +48,7 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-[#070A07] text-[#E5EAE5]">
         <StoreProvider initialLocale={initialLocale}>
           <Preloader />
+          <PhoneOnboardingModal />
           <CategoryRail />
           <Header />
           <main className="flex-1 lg:ps-14">{children}</main>

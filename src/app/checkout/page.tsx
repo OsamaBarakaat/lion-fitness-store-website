@@ -40,6 +40,14 @@ export default function CheckoutPage() {
   const [couponLoading, setCouponLoading] = useState(false);
 
   useEffect(() => {
+    if (authUser) {
+      if (!fullName && authUser.fullName) setFullName(authUser.fullName);
+      if (!phone && authUser.phone) setPhone(authUser.phone);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [authUser]);
+
+  useEffect(() => {
     try {
       const saved = localStorage.getItem("lf_applied_coupon");
       if (saved) {
@@ -145,7 +153,7 @@ export default function CheckoutPage() {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          userId: authUser?.id,
+          customerId: authUser?.id,
           customerEmail: authUser?.email,
           customerName: fullName,
           customerPhone: phone,

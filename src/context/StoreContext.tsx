@@ -28,6 +28,7 @@ export interface StoreAuthUser {
   id: string;
   email: string;
   fullName?: string | null;
+  phone?: string | null;
   avatarUrl?: string | null;
   provider?: string;
   role?: string;
@@ -52,7 +53,13 @@ interface StoreContextValue {
   authUser: StoreAuthUser | null;
   authLoading: boolean;
   loginWithEmail: (email: string, password: string) => Promise<void>;
-  registerWithEmail: (email: string, password: string, fullName?: string) => Promise<{ requiresEmailConfirmation?: boolean }>;
+  registerWithEmail: (
+    email: string,
+    password: string,
+    fullName?: string,
+    phone?: string
+  ) => Promise<{ requiresEmailConfirmation?: boolean }>;
+  updateCustomerPhone: (phone: string) => Promise<void>;
   loginWithOAuth: (provider: "google" | "facebook") => Promise<void>;
   submitForgotPassword: (payload: { email: string; fullName?: string; phone?: string; note?: string }) => Promise<void>;
   logout: () => void;
@@ -273,12 +280,13 @@ export function StoreProvider({
   const registerWithEmail = async (
     email: string,
     password: string,
-    fullName?: string
+    fullName?: string,
+    phone?: string
   ) => {
     const res = await fetch(`${API_URL}/auth/register`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ email, password, fullName }),
+      body: JSON.stringify({ email, password, fullName, phone }),
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data?.message || "Registration failed");
@@ -287,6 +295,20 @@ export function StoreProvider({
       setAuthUser(data.user);
     }
     return { requiresEmailConfirmation: Boolean(data?.requiresEmailConfirmation) };
+  };
+
+  const updateCustomerPhone = async (phone: string) => {
+    if (!authUser?.id) throw new Error("Not authenticated");
+    const res = await fetch(`${API_URL}/customers/${authUser.id}/phone`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone }),
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data?.message || "Failed to save phone number");
+    }
+    setAuthUser((prev) => (prev ? { ...prev, phone: data.phone } : prev));
   };
 
   const loginWithOAuth = async (provider: "google" | "facebook") => {
@@ -445,6 +467,7 @@ export function StoreProvider({
     authLoading,
     loginWithEmail,
     registerWithEmail,
+    updateCustomerPhone,
     loginWithOAuth,
     submitForgotPassword,
     logout,
