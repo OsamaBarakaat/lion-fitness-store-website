@@ -86,15 +86,7 @@ export function Header() {
           }
         })
         .catch(() => {
-          const ql = q.toLowerCase();
-          setSearchResults(
-            PRODUCTS.filter(
-              (p) =>
-                p.name.en.toLowerCase().includes(ql) ||
-                p.name.ar.toLowerCase().includes(ql) ||
-                p.brandName.toLowerCase().includes(ql)
-            ).slice(0, 8)
-          );
+          setSearchResults([]);
         });
     }, 220);
     return () => clearTimeout(timer);

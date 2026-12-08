@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef } from "react";
+import React from "react";
 import Link from "next/link";
 import {
   Truck,
@@ -14,7 +14,6 @@ import {
   Banknote,
 } from "lucide-react";
 import { LionLogo } from "./Logo";
-import { FooterLiquidCanvas } from "./FooterLiquidCanvas";
 import { useStore } from "@/context/StoreContext";
 import {
   FacebookIcon,
@@ -25,61 +24,6 @@ import {
 
 export function Footer() {
   const { locale, t, cartCount, openCart, setMobileMenuOpen, siteSettings: STORE_INFO } = useStore();
-  const pointerRef = useRef<{
-    x: number;
-    y: number;
-    active: boolean;
-    ripples: Array<{ x: number; y: number; r: number; alpha: number }>;
-  }>({ x: 0, y: 0, active: false, ripples: [] });
-  const lastRippleRef = useRef(0);
-  const lingerTimeoutRef = useRef<number | null>(null);
-
-  const updatePointerAt = (
-    clientX: number,
-    clientY: number,
-    el: HTMLDivElement,
-    linger = false
-  ) => {
-    const rect = el.getBoundingClientRect();
-    const x = clientX - rect.left;
-    const y = clientY - rect.top;
-    pointerRef.current.x = x;
-    pointerRef.current.y = y;
-    pointerRef.current.active = true;
-
-    if (lingerTimeoutRef.current) {
-      window.clearTimeout(lingerTimeoutRef.current);
-      lingerTimeoutRef.current = null;
-    }
-    if (linger) {
-      lingerTimeoutRef.current = window.setTimeout(() => {
-        pointerRef.current.active = false;
-      }, 850);
-    }
-
-    const now = performance.now();
-    if (now - lastRippleRef.current > 90) {
-      lastRippleRef.current = now;
-      pointerRef.current.ripples.push({ x, y, r: 8, alpha: 0.32 });
-      if (pointerRef.current.ripples.length > 8) {
-        pointerRef.current.ripples.shift();
-      }
-    }
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    updatePointerAt(e.clientX, e.clientY, e.currentTarget, e.pointerType !== "mouse");
-  };
-
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    updatePointerAt(e.clientX, e.clientY, e.currentTarget, true);
-  };
-
-  const handleTouchStartOrMove = (e: React.TouchEvent<HTMLDivElement>) => {
-    const touch = e.touches[0];
-    if (!touch) return;
-    updatePointerAt(touch.clientX, touch.clientY, e.currentTarget, true);
-  };
 
   return (
     <>
@@ -126,18 +70,8 @@ export function Footer() {
           </div>
         </div>
 
-        {/* Main 4-Column Obsidian Footer with Interactive Liquid Canvas */}
-        <div
-          onPointerDown={handlePointerDown}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={() => {
-            pointerRef.current.active = false;
-          }}
-          onTouchStart={handleTouchStartOrMove}
-          onTouchMove={handleTouchStartOrMove}
-          className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white"
-        >
-          <FooterLiquidCanvas pointerRef={pointerRef} />
+        {/* Main 4-Column Obsidian Footer */}
+        <div className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white">
           <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}
