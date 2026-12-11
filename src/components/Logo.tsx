@@ -4,11 +4,13 @@ export function LionLogo({
   compact = false,
   markTarget = false,
   showSlogan = true,
+  hideIconOnMobile = false,
   variant = "volt",
 }: {
   compact?: boolean;
   markTarget?: boolean;
   showSlogan?: boolean;
+  hideIconOnMobile?: boolean;
   variant?: "volt" | "dark";
 }) {
   const iconSrc =
@@ -18,7 +20,9 @@ export function LionLogo({
     <div className="flex items-center gap-2.5 select-none">
       <div
         data-header-logo-icon={markTarget ? "true" : undefined}
-        className="relative flex h-9 w-8 sm:h-10 sm:w-9 shrink-0 items-center justify-center"
+        className={`relative h-9 w-8 sm:h-10 sm:w-9 shrink-0 items-center justify-center ${
+          hideIconOnMobile ? "hidden md:flex" : "flex"
+        }`}
       >
         <img
           src={iconSrc}
@@ -27,7 +31,11 @@ export function LionLogo({
         />
       </div>
       {!compact && (
-        <div className="flex flex-col leading-none">
+        <div
+          className={`flex flex-col leading-none ${
+            hideIconOnMobile ? "items-center md:items-start" : ""
+          }`}
+        >
           <img
             src="/images/lion-wordmark.svg"
             alt="LiON Fitness Store"

@@ -109,7 +109,7 @@ export function Footer() {
             <div className="grid grid-cols-1 gap-6 md:gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}
               <div className="flex flex-col items-center text-center md:items-start md:text-start space-y-4">
-                <LionLogo />
+                <LionLogo hideIconOnMobile />
                 <p className="max-w-xs text-xs leading-relaxed text-[#94A394]">
                   {t.brandTagline}
                 </p>
