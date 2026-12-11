@@ -508,7 +508,7 @@ export function HomeClient() {
                   <Truck className="h-4 w-4" />
                 </div>
                 <p className="text-sm sm:text-base font-bold text-[#B8C4B8]">
-                  Fast Delivery Call Us :{" "}
+                  {locale === "ar" ? "توصيل سريع - اتصل بنا:" : "Fast Delivery Call Us:"}{" "}
                   <a
                     href={`tel:${STORE_INFO.phoneRaw}`}
                     dir="ltr"
