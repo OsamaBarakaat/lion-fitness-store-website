@@ -80,9 +80,12 @@ export function Preloader() {
       typeof window !== "undefined" &&
       window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-    const targetEl = document.querySelector<HTMLElement>(
-      '[data-header-logo-icon="true"]'
-    );
+    const targetEl = Array.from(
+      document.querySelectorAll<HTMLElement>('[data-header-logo-icon="true"]')
+    ).find((el) => {
+      const r = el.getBoundingClientRect();
+      return r.width > 0 && r.height > 0;
+    });
     const sourceEl = logoWrapRef.current;
 
     if (!prefersReduced && targetEl && sourceEl) {
