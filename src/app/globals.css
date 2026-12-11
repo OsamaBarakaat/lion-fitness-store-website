@@ -36,6 +36,15 @@ body {
   color: #E5EAE5;
   font-family: var(--font-alexandria), var(--font-manrope), Arial, Helvetica, sans-serif;
   overflow-x: hidden;
+  touch-action: manipulation;
+}
+
+@media screen and (max-width: 767px) {
+  input,
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 button,

@@ -26,8 +26,6 @@ export function Header() {
   const {
     locale,
     t,
-    setLocale,
-    toggleLocale,
     products: PRODUCTS,
     siteSettings: STORE_INFO,
     cartCount,
@@ -45,7 +43,6 @@ export function Header() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
-  const [langOpen, setLangOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -119,14 +116,19 @@ export function Header() {
   return (
     <header className="sticky top-0 z-30 w-full border-b border-[#1E2A1E] bg-[#070A07]/95 text-white shadow-xl backdrop-blur-md">
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:ps-20 lg:pe-8">
-        {/* Top Row */}
-        <div className="flex items-center justify-between gap-3 py-3 lg:gap-6">
+        {/* Top Row: Single-row mfsupps-style on mobile, full header on desktop */}
+        <div className="flex items-center justify-between gap-2.5 py-2 md:py-3 lg:gap-6">
           <Link href="/" className="shrink-0">
-            <LionLogo markTarget />
+            <span className="md:hidden">
+              <LionLogo compact markTarget />
+            </span>
+            <span className="hidden md:inline-flex">
+              <LionLogo markTarget showSlogan={false} />
+            </span>
           </Link>
 
-          {/* Dark Obsidian Pill Live Search Bar with Lion Volt Button */}
-          <div ref={searchRef} className="relative flex-1 max-w-2xl hidden md:block">
+          {/* Dark Obsidian Pill Live Search Bar with Lion Volt Button (Mobile + Desktop) */}
+          <div ref={searchRef} className="relative flex-1 max-w-2xl">
             <form
               onSubmit={handleSearchSubmit}
               className="flex items-center rounded-full border border-[#243424] bg-[#111611] p-1 shadow-inner focus-within:border-[#D9FF00]/70"
@@ -139,7 +141,7 @@ export function Header() {
                   onChange={(e) => setQuery(e.target.value)}
                   onFocus={() => setSearchFocused(true)}
                   aria-label={t.searchPrefix}
-                  className="w-full bg-transparent px-4 py-1.5 text-sm text-white focus:outline-none"
+                  className="w-full bg-transparent px-3.5 md:px-4 py-1 md:py-1.5 text-[16px] md:text-sm text-white focus:outline-none"
                 />
               </div>
               {query && (
@@ -154,7 +156,7 @@ export function Header() {
               )}
               <button
                 type="submit"
-                className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#D9FF00] text-[#070A07] transition hover:bg-white"
+                className="flex h-8 w-8 md:h-9 md:w-9 shrink-0 items-center justify-center rounded-full bg-[#D9FF00] text-[#070A07] transition hover:bg-white"
                 aria-label="Search"
               >
                 <Search className="h-4 w-4" />
@@ -250,15 +252,8 @@ export function Header() {
             </div>
           </div>
 
-          {/* Mobile Controls */}
-          <div className="flex items-center gap-2 md:hidden">
-            <button
-              type="button"
-              onClick={toggleLocale}
-              className="rounded-full border border-[#263626] bg-[#111611] px-2.5 py-1 text-xs font-bold text-[#D9FF00]"
-            >
-              {locale === "en" ? "AR" : "EN"}
-            </button>
+          {/* Mobile Menu Button */}
+          <div className="flex items-center md:hidden shrink-0">
             <button
               type="button"
               onClick={() => setMobileMenuOpen(true)}
@@ -268,32 +263,6 @@ export function Header() {
               <Menu className="h-5 w-5" />
             </button>
           </div>
-        </div>
-
-        {/* Mobile Search Bar */}
-        <div className="pb-2.5 md:hidden">
-          <form
-            onSubmit={handleSearchSubmit}
-            className="flex items-center rounded-full border border-[#243424] bg-[#111611] p-1"
-          >
-            <div className="relative flex-1 min-w-0">
-              <AnimatedPlaceholder compact />
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                aria-label={t.searchPrefix}
-                className="w-full bg-transparent px-3 py-1 text-xs text-white focus:outline-none"
-              />
-            </div>
-            <button
-              type="submit"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#D9FF00] text-[#070A07]"
-              aria-label="Search"
-            >
-              <Search className="h-3.5 w-3.5" />
-            </button>
-          </form>
         </div>
 
         {/* Desktop Bottom Row */}
@@ -422,56 +391,6 @@ export function Header() {
 
           {/* Right Utility Cluster */}
           <div className="flex shrink-0 items-center gap-2 lg:gap-2.5">
-            {/* Language Switcher */}
-            <div
-              className="relative"
-              onMouseEnter={() => setLangOpen(true)}
-              onMouseLeave={() => setLangOpen(false)}
-            >
-              <button
-                type="button"
-                onClick={toggleLocale}
-                className="flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold text-white/90 transition hover:bg-[#141D14] hover:text-[#D9FF00]"
-              >
-                <span>{locale === "en" ? "English" : "العربية"}</span>
-                <ChevronDown className="h-3.5 w-3.5" />
-              </button>
-              <div
-                className={`absolute end-0 top-full z-50 pt-1.5 transition-all duration-200 ${
-                  langOpen
-                    ? "opacity-100 translate-y-0 pointer-events-auto"
-                    : "opacity-0 -translate-y-1 pointer-events-none"
-                }`}
-              >
-                <div className="w-36 rounded-xl border border-[#243424] bg-[#111611] p-1.5 text-xs font-bold text-white shadow-xl">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocale("en");
-                      setLangOpen(false);
-                    }}
-                    className={`block w-full rounded-lg px-3 py-2 text-start transition hover:bg-[#192419] ${
-                      locale === "en" ? "text-[#D9FF00]" : ""
-                    }`}
-                  >
-                    English
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setLocale("ar");
-                      setLangOpen(false);
-                    }}
-                    className={`block w-full rounded-lg px-3 py-2 text-start transition hover:bg-[#192419] ${
-                      locale === "ar" ? "text-[#D9FF00]" : ""
-                    }`}
-                  >
-                    العربية (Arabic)
-                  </button>
-                </div>
-              </div>
-            </div>
-
             {/* Compare */}
             <Link
               href="/compare"

@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { cookies } from "next/headers";
 import { Alexandria, Manrope } from "next/font/google";
 import "./globals.css";
@@ -27,6 +27,13 @@ export const metadata: Metadata = {
   title: "Lion Fitness Store | Supplements, Healthy Meals & Sports Equipment",
   description:
     "Egypt's premier destination for certified sports supplements, fresh macro-counted healthy meals, and pro-grade fitness equipment.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export default async function RootLayout({

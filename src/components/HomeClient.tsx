@@ -236,13 +236,42 @@ export function HomeClient() {
     });
   };
 
+  const marqueeSliders = apiSliders.filter(
+    (s) => s.isVisible && s.position === "TOP_MARQUEE"
+  );
+  const activeMarqueeSliders =
+    marqueeSliders.length > 0
+      ? marqueeSliders
+      : apiSliders.filter((s) => s.isVisible);
+
+  const promoAds = [
+    {
+      id: "ad-1",
+      href: "/shop?category=hot-deals",
+      image: "/images/send.jpg",
+      alt: locale === "ar" ? "عروض لايون فيتنس" : "Lion Fitness Deals",
+    },
+    {
+      id: "ad-2",
+      href: "/stores",
+      image: "/images/address.webp",
+      alt: locale === "ar" ? "فرع هالك جيم الشيخ زايد" : "Hulk Gym Sheikh Zayed Branch",
+    },
+    {
+      id: "ad-3",
+      href: "/shop?vertical=healthy_meals",
+      image: "/images/hero-meals.jpg",
+      alt: locale === "ar" ? "وجبات لايون الصحية" : "Lion Fit Kitchen Meals",
+    },
+  ];
+
   return (
-    <div className="space-y-12 pb-8 bg-[#070A07]">
+    <div className="space-y-4 sm:space-y-10 pb-20 md:pb-8 bg-[#070A07]">
       {/* 1. Lion Fitness Signature Dark Hero Carousel */}
       {STORE_INFO.showHeroCarousel && (
-      <section className="mx-auto max-w-[1440px] px-3 pt-4 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-[1440px] px-3 pt-2 sm:px-6 sm:pt-4 lg:px-8">
         <div
-          className="relative overflow-hidden rounded-3xl border border-[#1E2B1E] bg-[#0A0F0B] shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#1E2B1E] bg-[#0A0F0B] shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
           onMouseEnter={() => setHeroPaused(true)}
           onMouseLeave={() => setHeroPaused(false)}
         >
@@ -258,35 +287,27 @@ export function HomeClient() {
               <Link
                 key={s.id}
                 href={s.href}
-                className="relative block h-[270px] w-full shrink-0 sm:h-[380px] lg:h-[450px]"
+                className="relative block h-[155px] w-full shrink-0 sm:h-[340px] lg:h-[420px]"
               >
                 <img
                   src={s.image}
                   alt={s.alt[locale]}
                   className="h-full w-full object-cover"
                 />
-                <div className="absolute inset-0 bg-gradient-to-r from-[#070A07]/95 via-[#0B2A14]/70 to-transparent rtl:bg-gradient-to-l" />
-                <div className="absolute inset-0 flex max-w-2xl flex-col justify-center px-6 sm:px-14">
-                  <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-[#D9FF00] px-3.5 py-1 text-[10px] sm:text-[11px] font-black uppercase tracking-wider text-[#070A07] shadow-md">
-                    <img
-                      src="/images/logo.jpg"
-                      alt=""
-                      className="h-4 w-4 rounded-full object-cover"
-                    />
-                    {s.badge[locale]}
-                  </span>
-                  <h2 className="text-2xl font-black uppercase leading-tight text-white sm:text-4xl lg:text-5xl">
+                <div className="absolute inset-0 bg-gradient-to-r from-[#070A07]/90 via-[#0B2A14]/60 to-transparent rtl:bg-gradient-to-l" />
+                <div className="absolute inset-0 flex max-w-2xl flex-col justify-center px-4 sm:px-14">
+                  <h2 className="text-lg font-black uppercase leading-tight text-white sm:text-4xl lg:text-5xl">
                     {s.title[locale]}
                   </h2>
-                  <p className="mt-2.5 max-w-lg text-xs leading-relaxed text-white/85 sm:text-sm">
+                  <p className="mt-1 sm:mt-2.5 max-w-lg text-[11px] leading-snug text-white/85 line-clamp-2 sm:line-clamp-none sm:text-sm">
                     {s.subtitle[locale]}
                   </p>
-                  <span className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[#D9FF00] px-6 py-2.5 text-xs sm:text-sm font-black text-[#070A07] shadow-lg transition hover:bg-white">
+                  <span className="mt-2.5 sm:mt-5 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#D9FF00] px-3.5 py-1.5 sm:px-6 sm:py-2.5 text-[11px] sm:text-sm font-black text-[#070A07] shadow-lg transition hover:bg-white">
                     <span>{s.cta[locale]}</span>
                     {dir === "rtl" ? (
-                      <ChevronLeft className="h-4 w-4" />
+                      <ChevronLeft className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     ) : (
-                      <ChevronRight className="h-4 w-4" />
+                      <ChevronRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     )}
                   </span>
                 </div>
@@ -323,15 +344,15 @@ export function HomeClient() {
           </button>
 
           {/* Pagination Bullets — dead-center in both LTR & RTL */}
-          <div className="absolute inset-x-0 bottom-4 flex justify-center gap-2 pointer-events-none">
+          <div className="absolute inset-x-0 bottom-2.5 sm:bottom-4 flex justify-center gap-1.5 sm:gap-2 pointer-events-none">
             {HERO_SLIDES.map((s, idx) => (
               <button
                 key={s.id}
                 type="button"
                 onClick={() => setActiveSlide(idx)}
                 aria-label={`Slide ${idx + 1}`}
-                className={`pointer-events-auto h-2.5 rounded-full transition-all ${
-                  idx === activeSlide ? "w-7 bg-[#D9FF00]" : "w-2.5 bg-white/45"
+                className={`pointer-events-auto h-2 sm:h-2.5 rounded-full transition-all ${
+                  idx === activeSlide ? "w-5 sm:w-7 bg-[#D9FF00]" : "w-2 sm:w-2.5 bg-white/45"
                 }`}
               />
             ))}
@@ -344,31 +365,34 @@ export function HomeClient() {
       {STORE_INFO.showAnnouncementSlider && (
       <section
         dir="ltr"
-        className="w-full overflow-hidden bg-[#D9FF00] flex items-center shadow-lg"
-        style={{ height: "clamp(44px, 5.8vw, 72px)" }}
+        className="w-full overflow-hidden bg-[#D9FF00] flex items-center shadow-lg h-9 sm:h-14"
       >
-        <div className="animate-lf-marquee flex items-center gap-7 sm:gap-10 whitespace-nowrap">
+        <div
+          className="animate-lf-marquee flex items-center gap-6 sm:gap-10 whitespace-nowrap"
+          style={{
+            animationDuration: `${STORE_INFO.announcementSliderSpeed || 38}s`,
+          }}
+        >
           {Array.from({ length: 16 }).map((_, i) => {
             const mod = i % 4;
             const styleClass =
               mod === 1
                 ? "text-[#0B7A2F]"
                 : mod === 3
-                ? "text-transparent [-webkit-text-stroke:1.7px_#070A07]"
+                ? "text-transparent [-webkit-text-stroke:1.4px_#070A07]"
                 : "text-[#070A07]";
             const customLabel =
-              apiSliders.length > 0
+              activeMarqueeSliders.length > 0
                 ? locale === "ar"
-                  ? apiSliders[i % apiSliders.length].textAr
-                  : apiSliders[i % apiSliders.length].textEn
+                  ? activeMarqueeSliders[i % activeMarqueeSliders.length].textAr
+                  : activeMarqueeSliders[i % activeMarqueeSliders.length].textEn
                 : mod % 2 === 0
                   ? "EAT. TRAIN. ROAR."
                   : "LION FITNESS STORE";
             return (
               <span
                 key={i}
-                className={`font-black uppercase tracking-[0.02em] leading-none select-none ${styleClass}`}
-                style={{ fontSize: "clamp(24px, 3.6vw, 48px)" }}
+                className={`font-black uppercase tracking-[0.02em] leading-none select-none text-lg sm:text-3xl lg:text-4xl ${styleClass}`}
               >
                 {customLabel}
               </span>
@@ -378,36 +402,31 @@ export function HomeClient() {
       </section>
       )}
 
-      {/* 3. Two Side-by-Side Lion Instagram Posters (blend seamlessly into pitch-black #070A07) */}
+      {/* 3. Three Equal-Size Compact Promo Ad Cards (mfsupps-style) */}
+      {STORE_INFO.showPromoPosters && (
       <section className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-          <Link
-            href="/shop"
-            className="group overflow-hidden rounded-3xl border border-[#1E2B1E] bg-[#09120B] shadow-xl transition hover:border-[#D9FF00]/60"
-          >
-            <img
-              src="/images/send.jpg"
-              alt="Lion Fitness Store Supplements"
-              className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          </Link>
-
-          <Link
-            href="/stores"
-            className="group overflow-hidden rounded-3xl border border-[#1E2B1E] bg-[#09120B] shadow-xl transition hover:border-[#D9FF00]/60"
-          >
-            <img
-              src="/images/address.webp"
-              alt="Lion Fitness Store - Hulk Gym Sheikh Zayed"
-              className="h-auto w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
-            />
-          </Link>
+        <div className="grid grid-cols-3 gap-2 sm:gap-4">
+          {promoAds.map((ad) => (
+            <Link
+              key={ad.id}
+              href={ad.href}
+              className="group relative aspect-[4/3] sm:aspect-[16/10] overflow-hidden rounded-xl sm:rounded-2xl border border-[#1E2B1E] bg-[#09120B] shadow-md transition hover:border-[#D9FF00]/60"
+            >
+              <img
+                src={ad.image}
+                alt={ad.alt}
+                className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+              />
+            </Link>
+          ))}
         </div>
       </section>
+      )}
 
-      {/* 4. Auto-Scrolling Categories Carousel (Floating Cutouts over Dark Obsidian-Emerald Glow Cards) */}
+      {/* 4. Compact Categories Row (Smaller Card + Image like mfsupps.com) */}
+      {STORE_INFO.showCategoriesCarousel && (
       <section className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
-        <AutoScrollCarousel autoIntervalMs={2600} stepPx={220}>
+        <AutoScrollCarousel autoIntervalMs={2600} stepPx={160}>
           {homeCategories.map((cat) => (
             <Link
               key={cat.id}
@@ -418,27 +437,29 @@ export function HomeClient() {
                   ? "/shop?vertical=equipment"
                   : `/shop?category=${cat.slug}`
               }
-              className="group relative flex w-36 sm:w-44 shrink-0 flex-col items-center pt-5"
+              className="group flex w-[84px] sm:w-28 shrink-0 flex-col items-center rounded-xl border border-[#223422] bg-gradient-to-b from-[#162816] via-[#111911] to-[#0B0F0B] p-2 text-center transition-all duration-300 hover:border-[#D9FF00]"
             >
-              <div className="flex w-full flex-col items-center rounded-2xl border border-[#223422] bg-gradient-to-b from-[#1A381A] via-[#121B12] to-[#0B0F0B] px-3 pb-3.5 pt-2 text-center transition-all duration-300 group-hover:border-[#D9FF00] group-hover:shadow-[0_10px_24px_-8px_rgba(217,255,0,0.28)]">
+              <div className="mb-1.5 flex h-12 w-12 sm:h-16 sm:w-16 items-center justify-center rounded-lg bg-[#0B100B]/60 p-1">
                 <img
                   src={cat.image}
                   alt={cat.name[locale]}
-                  className="-mt-7 mb-2 h-24 w-24 sm:h-28 sm:w-28 object-contain drop-shadow-[0_8px_16px_rgba(0,0,0,0.75)] transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:scale-105"
+                  className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
                 />
-                <span className="line-clamp-2 min-h-[2.2rem] flex items-center justify-center text-xs sm:text-[13px] font-black uppercase tracking-tight text-white group-hover:text-[#D9FF00]">
-                  {cat.name[locale]}
-                </span>
               </div>
+              <span className="line-clamp-2 min-h-[1.8rem] flex items-center justify-center text-[10px] sm:text-xs font-extrabold uppercase leading-tight tracking-tight text-white group-hover:text-[#D9FF00]">
+                {cat.name[locale]}
+              </span>
             </Link>
           ))}
         </AutoScrollCarousel>
       </section>
+      )}
 
       {/* 5. Top Offers Auto-Scrolling Carousel */}
+      {STORE_INFO.showTopOffers && (
       <section className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-xl sm:text-2xl font-black uppercase tracking-tight text-white">
+        <div className="mb-2.5 sm:mb-3 flex items-center justify-between">
+          <h2 className="text-base sm:text-2xl font-black uppercase tracking-tight text-white">
             {t.topOffers}
           </h2>
           <Link
@@ -449,14 +470,15 @@ export function HomeClient() {
           </Link>
         </div>
 
-        <AutoScrollCarousel autoIntervalMs={3200} stepPx={320}>
+        <AutoScrollCarousel autoIntervalMs={3200} stepPx={260}>
           {topOffers.map((product) => (
-            <div key={product.id} className="w-60 sm:w-72 shrink-0">
+            <div key={product.id} className="w-44 sm:w-64 shrink-0">
               <ProductCard product={product} />
             </div>
           ))}
         </AutoScrollCarousel>
       </section>
+      )}
 
       {/* 6. SIGNATURE LION FITNESS SECTION: Instagram-inspired "إيه هدفك؟ BULK | CUT | STRENGTH" Stack Finder */}
       <section className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">

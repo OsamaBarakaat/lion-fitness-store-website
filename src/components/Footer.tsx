@@ -253,75 +253,33 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* Floating Right-Edge Social Bar */}
-      <div className="fixed end-0 top-1/2 z-30 hidden -translate-y-1/2 flex-col overflow-hidden rounded-s-xl border border-e-0 border-[#243424] shadow-lg md:flex">
-        <a
-          href={STORE_INFO.facebookUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Facebook"
-          className="flex h-10 w-10 items-center justify-center bg-[#1877F2] text-white transition hover:opacity-90"
-        >
-          <FacebookIcon className="h-4 w-4" />
-        </a>
-        <a
-          href={STORE_INFO.instagramUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="Instagram"
-          className="flex h-10 w-10 items-center justify-center bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white transition hover:opacity-90"
-        >
-          <InstagramIcon className="h-4 w-4" />
-        </a>
-        <a
-          href={STORE_INFO.whatsappUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="WhatsApp"
-          className="flex h-10 w-10 items-center justify-center bg-[#25D366] text-white transition hover:opacity-90"
-        >
-          <WhatsAppIcon className="h-4 w-4" />
-        </a>
-        <a
-          href={STORE_INFO.tiktokUrl}
-          target="_blank"
-          rel="noreferrer"
-          aria-label="TikTok"
-          className="flex h-10 w-10 items-center justify-center bg-[#141A14] text-white transition hover:opacity-90"
-        >
-          <TikTokIcon className="h-4 w-4" />
-        </a>
-      </div>
-
-      {/* Floating WhatsApp FAB */}
+      {/* Floating WhatsApp FAB (Desktop) */}
       <a
         href={STORE_INFO.whatsappUrl}
         target="_blank"
         rel="noreferrer"
-        className="fixed bottom-20 end-4 z-30 flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-110 md:bottom-6 md:end-6"
+        className="fixed bottom-6 end-6 z-30 hidden md:flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-110"
         aria-label="WhatsApp Support"
       >
         <WhatsAppIcon className="h-6 w-6" />
         <span className="absolute -top-0.5 -end-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#070A07] bg-[#D9FF00]" />
       </a>
 
-      {/* Mobile Bottom Sticky Dock */}
-      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#1E2A1E] bg-[#0B0F0B]/95 px-4 py-2 text-white shadow-2xl backdrop-blur-md md:hidden">
-        <div className="grid grid-cols-4 text-center text-[11px] font-bold">
+      {/* Mobile Floating Pill Bottom Dock (mfsupps-inspired) */}
+      <div className="fixed inset-x-4 bottom-3 z-40 rounded-full border border-[#243424] bg-[#0D2113]/95 px-4 py-2 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-4 items-center text-center text-[10px] font-bold">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
             className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <Menu className="h-5 w-5" />
-            <span>{t.menu}</span>
           </button>
           <Link
             href="/shop"
             className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <ShoppingBag className="h-5 w-5" />
-            <span>{t.shop}</span>
           </Link>
           <a
             href={STORE_INFO.whatsappUrl}
@@ -330,7 +288,6 @@ export function Footer() {
             className="flex flex-col items-center gap-0.5 text-[#25D366]"
           >
             <WhatsAppIcon className="h-5 w-5" />
-            <span>{t.whatsapp}</span>
           </a>
           <button
             type="button"
@@ -339,13 +296,10 @@ export function Footer() {
           >
             <span className="relative">
               <ShoppingCart className="h-5 w-5" />
-              {cartCount > 0 && (
-                <span className="absolute -top-1.5 -end-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D9FF00] px-1 text-[9px] font-black text-[#070A07]">
-                  {cartCount}
-                </span>
-              )}
+              <span className="absolute -top-1.5 -end-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D9FF00] px-1 text-[9px] font-black text-[#070A07]">
+                {cartCount}
+              </span>
             </span>
-            <span>{t.cart}</span>
           </button>
         </div>
       </div>
