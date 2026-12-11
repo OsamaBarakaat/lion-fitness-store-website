@@ -42,7 +42,7 @@ export function ProductCard({ product }: { product: Product }) {
   };
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E2A1E] bg-[#111611] p-2.5 sm:p-3.5 transition-all duration-200 hover:border-[#D9FF00]/70">
+    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#1E2A1E] bg-[#111611] p-2.5 sm:p-3.5">
       {/* Product Image Box */}
       <div className="relative mb-2.5 aspect-square overflow-hidden rounded-xl bg-[#0B100B]">
         <Link href={`/product/${product.slug}`} className="block h-full w-full p-2.5 sm:p-3">

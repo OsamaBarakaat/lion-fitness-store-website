@@ -114,10 +114,10 @@ export function Header() {
     ) : null;
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-[#1E2A1E] bg-[#070A07]/95 text-white shadow-xl backdrop-blur-md">
+    <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#070A07]/65 text-white shadow-xl backdrop-blur-xl">
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:ps-20 lg:pe-8">
-        {/* Top Row: Single-row mfsupps-style on mobile, full header on desktop */}
-        <div className="flex items-center justify-between gap-2.5 py-2 md:py-3 lg:gap-6">
+        {/* Top Row: Single-row mfsupps-style glass header on mobile, full header on desktop */}
+        <div className="flex items-center justify-between gap-2.5 py-1.5 md:py-3 lg:gap-6">
           <Link href="/" className="shrink-0">
             <span className="md:hidden">
               <LionLogo compact markTarget />

@@ -29,42 +29,42 @@ export function Footer() {
     <>
       <footer className="mt-16 pb-16 md:pb-0 lg:ps-14">
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
-          {/* Top 4-column Trust/Value Strip */}
-          <div className="grid grid-cols-2 gap-4 rounded-t-3xl border-x border-t border-[#243424] bg-gradient-to-r from-[#0B3D1C] via-[#0B7A2F] to-[#0B3D1C] px-6 py-6 text-white md:grid-cols-4">
+          {/* Top 4-column Trust/Value Strip (Lion Fitness Obsidian & Volt Identity) */}
+          <div className="grid grid-cols-2 gap-4 rounded-t-3xl border-x border-t border-[#1E2A1E] bg-[#111611] px-6 py-6 text-white md:grid-cols-4">
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
                 <Truck className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-extrabold">{t.trustFastShipping}</p>
-                <p className="text-xs text-white/80">{t.trustFastShippingSub}</p>
+                <p className="text-sm font-extrabold text-white">{t.trustFastShipping}</p>
+                <p className="text-xs text-[#94A394]">{t.trustFastShippingSub}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-extrabold">{t.trustOnlinePayment}</p>
-                <p className="text-xs text-white/80">{t.trustOnlinePaymentSub}</p>
+                <p className="text-sm font-extrabold text-white">{t.trustOnlinePayment}</p>
+                <p className="text-xs text-[#94A394]">{t.trustOnlinePaymentSub}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
                 <Headphones className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-extrabold">{t.trustSupport}</p>
-                <p className="text-xs text-white/80">{t.trustSupportSub}</p>
+                <p className="text-sm font-extrabold text-white">{t.trustSupport}</p>
+                <p className="text-xs text-[#94A394]">{t.trustSupportSub}</p>
               </div>
             </div>
             <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-black/30 text-[#D9FF00]">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
                 <RotateCcw className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-extrabold">{t.trustReturns}</p>
-                <p className="text-xs text-white/80">{t.trustReturnsSub}</p>
+                <p className="text-sm font-extrabold text-white">{t.trustReturns}</p>
+                <p className="text-xs text-[#94A394]">{t.trustReturnsSub}</p>
               </div>
             </div>
           </div>
@@ -252,18 +252,6 @@ export function Footer() {
           </div>
         </div>
       </footer>
-
-      {/* Floating WhatsApp FAB (Desktop) */}
-      <a
-        href={STORE_INFO.whatsappUrl}
-        target="_blank"
-        rel="noreferrer"
-        className="fixed bottom-6 end-6 z-30 hidden md:flex h-12 w-12 items-center justify-center rounded-full bg-[#25D366] text-white shadow-xl transition hover:scale-110"
-        aria-label="WhatsApp Support"
-      >
-        <WhatsAppIcon className="h-6 w-6" />
-        <span className="absolute -top-0.5 -end-0.5 h-3.5 w-3.5 rounded-full border-2 border-[#070A07] bg-[#D9FF00]" />
-      </a>
 
       {/* Mobile Floating Pill Bottom Dock (mfsupps-inspired) */}
       <div className="fixed inset-x-4 bottom-3 z-40 rounded-full border border-[#243424] bg-[#0D2113]/95 px-4 py-2 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md md:hidden">
