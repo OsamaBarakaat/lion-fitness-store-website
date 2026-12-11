@@ -11,7 +11,7 @@ import {
 } from "@/types/store";
 import { DICTIONARY } from "@/data/translations";
 import { BRANDS, CATEGORIES, PRODUCTS } from "@/data/catalog";
-import { STORE_BRANCHES, STORE_INFO } from "@/data/stores";
+import { STORE_BRANCHES, STORE_INFO, SHIPPING_ZONES } from "@/data/stores";
 import {
   API_URL,
   ApiHeroSlide,
@@ -116,6 +116,7 @@ const DEFAULT_SITE_SETTINGS: ApiSiteSettings = {
   facebookUrl: STORE_INFO.facebookUrl,
   tiktokUrl: STORE_INFO.tiktokUrl,
   freeShippingThreshold: 4000,
+  shippingZones: SHIPPING_ZONES,
   showPreloader: true,
   showHeroCarousel: true,
   showAnnouncementSlider: true,
@@ -209,7 +210,15 @@ export function StoreProvider({
           setSliders(data.sliders);
         }
         if (data.settings) {
-          setSiteSettings((prev) => ({ ...prev, ...data.settings }));
+          setSiteSettings((prev) => ({
+            ...prev,
+            ...data.settings,
+            shippingZones:
+              Array.isArray(data.settings.shippingZones) &&
+              data.settings.shippingZones.length > 0
+                ? data.settings.shippingZones
+                : prev.shippingZones,
+          }));
         }
       })
       .catch(() => {

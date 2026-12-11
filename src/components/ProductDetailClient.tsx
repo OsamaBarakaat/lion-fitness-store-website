@@ -36,7 +36,12 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
     isWishlisted,
     toggleCompare,
     isCompared,
+    siteSettings,
   } = useStore();
+  const shippingZones =
+    siteSettings.shippingZones && siteSettings.shippingZones.length > 0
+      ? siteSettings.shippingZones
+      : SHIPPING_ZONES;
   const router = useRouter();
   const [product, setProduct] = useState<Product>(initialProduct);
 
@@ -655,7 +660,7 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
               </h2>
             </div>
             <div className="divide-y divide-[#1E2A1E] rounded-2xl border border-[#1E2A1E] bg-[#0B100B] px-4">
-              {SHIPPING_ZONES.map((zone) => (
+              {shippingZones.map((zone) => (
                 <div key={zone.id} className="flex items-center justify-between py-3 text-xs">
                   <div>
                     <p className="font-extrabold text-white">{zone.name[locale]}</p>

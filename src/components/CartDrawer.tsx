@@ -18,10 +18,13 @@ export function CartDrawer() {
     closeCart,
     updateCartQty,
     removeFromCart,
+    siteSettings,
   } = useStore();
 
-  const remainingForFree = Math.max(0, FREE_SHIPPING_THRESHOLD - cartSubtotal);
-  const freeProgress = Math.min(100, (cartSubtotal / FREE_SHIPPING_THRESHOLD) * 100);
+  const freeThreshold =
+    siteSettings.freeShippingThreshold ?? FREE_SHIPPING_THRESHOLD;
+  const remainingForFree = Math.max(0, freeThreshold - cartSubtotal);
+  const freeProgress = Math.min(100, (cartSubtotal / freeThreshold) * 100);
 
   return (
     <div

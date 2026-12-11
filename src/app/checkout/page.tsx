@@ -17,7 +17,13 @@ import { formatEGP } from "@/data/catalog";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_ZONES, STORE_INFO } from "@/data/stores";
 
 export default function CheckoutPage() {
-  const { locale, t, cart, cartSubtotal, clearCart, authUser } = useStore();
+  const { locale, t, cart, cartSubtotal, clearCart, authUser, siteSettings } = useStore();
+  const shippingZones =
+    siteSettings.shippingZones && siteSettings.shippingZones.length > 0
+      ? siteSettings.shippingZones
+      : SHIPPING_ZONES;
+  const freeThreshold =
+    siteSettings.freeShippingThreshold ?? FREE_SHIPPING_THRESHOLD;
   const [zoneId, setZoneId] = useState("cairo-giza");
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "wallet">("cod");
   const [orderId, setOrderId] = useState<string | null>(null);
@@ -66,8 +72,8 @@ export default function CheckoutPage() {
     };
   }, [screenshotPreview]);
 
-  const zone = SHIPPING_ZONES.find((z) => z.id === zoneId) ?? SHIPPING_ZONES[1];
-  const baseShippingFee = cartSubtotal >= FREE_SHIPPING_THRESHOLD ? 0 : zone.fee;
+  const zone = shippingZones.find((z) => z.id === zoneId) ?? shippingZones[1] ?? shippingZones[0];
+  const baseShippingFee = cartSubtotal >= freeThreshold ? 0 : zone.fee;
   const shippingFee =
     paymentMethod === "wallet"
       ? Math.round(baseShippingFee * 0.5)
@@ -302,7 +308,7 @@ export default function CheckoutPage() {
                   onChange={(e) => setZoneId(e.target.value)}
                   className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-3.5 py-2.5 text-sm font-bold text-white focus:border-[#D9FF00] focus:outline-none"
                 >
-                  {SHIPPING_ZONES.map((z) => (
+                  {shippingZones.map((z) => (
                     <option key={z.id} value={z.id}>
                       {z.name[locale]} — {z.eta[locale]} (
                       {z.fee === 0

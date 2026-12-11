@@ -10,7 +10,8 @@ import { API_URL } from "@/lib/backend";
 import { ProductCard } from "@/components/ProductCard";
 
 export default function CartPage() {
-  const { locale, t, cart, cartSubtotal, updateCartQty, removeFromCart, products: PRODUCTS } = useStore();
+  const { locale, t, cart, cartSubtotal, updateCartQty, removeFromCart, products: PRODUCTS, siteSettings } = useStore();
+  const freeThreshold = siteSettings.freeShippingThreshold ?? FREE_SHIPPING_THRESHOLD;
   const [coupon, setCoupon] = useState("");
   const [discountAmount, setDiscountAmount] = useState(0);
   const [couponMsg, setCouponMsg] = useState("");
@@ -203,7 +204,7 @@ export default function CartPage() {
                 <div className="flex justify-between text-xs text-[#94A394]">
                   <span>{t.shippingLabel}</span>
                   <span>
-                    {cartSubtotal >= FREE_SHIPPING_THRESHOLD
+                    {cartSubtotal >= freeThreshold
                       ? locale === "ar"
                         ? "مجاني"
                         : "FREE"

@@ -7,7 +7,13 @@ import { formatEGP } from "@/data/catalog";
 import { FREE_SHIPPING_THRESHOLD, SHIPPING_ZONES } from "@/data/stores";
 
 export default function DeliveryReturnPage() {
-  const { locale, t } = useStore();
+  const { locale, t, siteSettings } = useStore();
+  const shippingZones =
+    siteSettings.shippingZones && siteSettings.shippingZones.length > 0
+      ? siteSettings.shippingZones
+      : SHIPPING_ZONES;
+  const freeThreshold =
+    siteSettings.freeShippingThreshold ?? FREE_SHIPPING_THRESHOLD;
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-10 space-y-8">
@@ -15,8 +21,8 @@ export default function DeliveryReturnPage() {
         <h1 className="text-3xl font-black">{t.navDelivery}</h1>
         <p className="mt-2 text-sm text-white/80">
           {locale === "ar"
-            ? `توصيل سريع لجميع محافظات مصر مع شحن مجاني للطلبات فوق ${formatEGP(FREE_SHIPPING_THRESHOLD, locale)}.`
-            : `Fast nationwide delivery across Egypt with FREE shipping on orders over ${formatEGP(FREE_SHIPPING_THRESHOLD, locale)}.`}
+            ? `توصيل سريع لجميع محافظات مصر مع شحن مجاني للطلبات فوق ${formatEGP(freeThreshold, locale)}.`
+            : `Fast nationwide delivery across Egypt with FREE shipping on orders over ${formatEGP(freeThreshold, locale)}.`}
         </p>
       </div>
 
@@ -29,7 +35,7 @@ export default function DeliveryReturnPage() {
             </h2>
           </div>
           <div className="divide-y divide-[#1E2A1E]">
-            {SHIPPING_ZONES.map((z) => (
+            {shippingZones.map((z) => (
               <div key={z.id} className="flex items-center justify-between py-3 text-sm">
                 <div>
                   <p className="font-extrabold text-white">{z.name[locale]}</p>
