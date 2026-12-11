@@ -8,6 +8,7 @@ import {
   Headphones,
   RotateCcw,
   Menu,
+  Search,
   ShoppingBag,
   ShoppingCart,
   Wallet,
@@ -253,26 +254,42 @@ export function Footer() {
         </div>
       </footer>
 
-      {/* Mobile Floating Pill Bottom Dock (mfsupps-inspired) */}
-      <div className="fixed inset-x-4 bottom-3 z-40 rounded-full border border-[#243424] bg-[#0D2113]/95 px-4 py-2 text-white shadow-[0_12px_32px_rgba(0,0,0,0.75)] backdrop-blur-md md:hidden">
-        <div className="grid grid-cols-4 items-center text-center text-[10px] font-bold">
+      {/* Mobile Liquid Glass Floating Pill Bottom Dock */}
+      <div className="fixed inset-x-4 bottom-5 z-40 rounded-full border border-white/20 bg-[#0B140C]/45 px-4 py-2.5 text-white shadow-[0_10px_36px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.22)] backdrop-blur-2xl backdrop-saturate-150 md:hidden">
+        <div className="grid grid-cols-5 items-center text-center text-[10px] font-bold">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
+            aria-label={t.menu}
             className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <Menu className="h-5 w-5" />
           </button>
           <Link
             href="/shop"
+            aria-label={t.shop}
             className="flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <ShoppingBag className="h-5 w-5" />
           </Link>
+          <button
+            type="button"
+            onClick={() => {
+              window.scrollTo({ top: 0, behavior: "smooth" });
+              setTimeout(() => {
+                document.getElementById("store-search-input")?.focus();
+              }, 260);
+            }}
+            aria-label={t.searchPrefix}
+            className="flex flex-col items-center gap-0.5 text-[#D9FF00] hover:text-white"
+          >
+            <Search className="h-5 w-5" />
+          </button>
           <a
             href={STORE_INFO.whatsappUrl}
             target="_blank"
             rel="noreferrer"
+            aria-label={t.whatsapp}
             className="flex flex-col items-center gap-0.5 text-[#25D366]"
           >
             <WhatsAppIcon className="h-5 w-5" />
@@ -280,6 +297,7 @@ export function Footer() {
           <button
             type="button"
             onClick={openCart}
+            aria-label={t.cart}
             className="relative flex flex-col items-center gap-0.5 text-white/90 hover:text-[#D9FF00]"
           >
             <span className="relative">

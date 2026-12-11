@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowUpRight,
@@ -102,6 +102,37 @@ export function HomeClient() {
   const HERO_SLIDES = apiHeroSlides.length > 0 ? apiHeroSlides : DEFAULT_HERO_SLIDES;
   const [activeSlide, setActiveSlide] = useState(0);
   const [heroPaused, setHeroPaused] = useState(false);
+  const touchStartX = useRef<number | null>(null);
+  const touchStartY = useRef<number | null>(null);
+  const didSwipe = useRef(false);
+
+  const handleHeroTouchStart = (e: React.TouchEvent) => {
+    touchStartX.current = e.touches[0].clientX;
+    touchStartY.current = e.touches[0].clientY;
+    didSwipe.current = false;
+    setHeroPaused(true);
+  };
+
+  const handleHeroTouchEnd = (e: React.TouchEvent) => {
+    if (touchStartX.current === null || touchStartY.current === null) {
+      setHeroPaused(false);
+      return;
+    }
+    const deltaX = e.changedTouches[0].clientX - touchStartX.current;
+    const deltaY = e.changedTouches[0].clientY - touchStartY.current;
+    if (Math.abs(deltaX) > 35 && Math.abs(deltaX) > Math.abs(deltaY)) {
+      didSwipe.current = true;
+      const moveNext = dir === "rtl" ? deltaX > 0 : deltaX < 0;
+      setActiveSlide((prev) =>
+        moveNext
+          ? (prev + 1) % HERO_SLIDES.length
+          : (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length
+      );
+    }
+    touchStartX.current = null;
+    touchStartY.current = null;
+    setHeroPaused(false);
+  };
 
   useEffect(() => {
     if (heroPaused) return;
@@ -150,9 +181,11 @@ export function HomeClient() {
       {STORE_INFO.showHeroCarousel && (
       <section className="mx-auto max-w-[1440px] px-3 pt-2 sm:px-6 sm:pt-4 lg:px-8">
         <div
-          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#1E2B1E] bg-[#0A0F0B] shadow-[0_20px_50px_rgba(0,0,0,0.85)]"
+          className="relative overflow-hidden rounded-2xl sm:rounded-3xl border border-[#1E2B1E] bg-[#0A0F0B] shadow-[0_20px_50px_rgba(0,0,0,0.85)] touch-pan-y select-none"
           onMouseEnter={() => setHeroPaused(true)}
           onMouseLeave={() => setHeroPaused(false)}
+          onTouchStart={handleHeroTouchStart}
+          onTouchEnd={handleHeroTouchEnd}
         >
           <div
             className="flex transition-transform duration-700 ease-out"
@@ -166,6 +199,12 @@ export function HomeClient() {
               <Link
                 key={s.id}
                 href={s.href}
+                onClick={(e) => {
+                  if (didSwipe.current) {
+                    e.preventDefault();
+                    didSwipe.current = false;
+                  }
+                }}
                 className="relative block h-[200px] w-full shrink-0 sm:h-[360px] lg:h-[440px]"
               >
                 <img

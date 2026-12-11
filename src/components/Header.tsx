@@ -43,7 +43,25 @@ export function Header() {
   const [searchFocused, setSearchFocused] = useState(false);
   const [placeholderIndex, setPlaceholderIndex] = useState(0);
   const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
+  const [headerHidden, setHeaderHidden] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
+  const lastScrollY = useRef(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentY = window.scrollY;
+      if (currentY <= 20) {
+        setHeaderHidden(false);
+      } else if (currentY > 64 && currentY > lastScrollY.current + 6 && !searchFocused) {
+        setHeaderHidden(true);
+      } else if (currentY < lastScrollY.current - 4) {
+        setHeaderHidden(false);
+      }
+      lastScrollY.current = currentY;
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [searchFocused]);
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -114,7 +132,11 @@ export function Header() {
     ) : null;
 
   return (
-    <header className="sticky top-0 z-30 w-full border-b border-white/10 bg-[#070A07]/65 text-white shadow-xl backdrop-blur-xl">
+    <header
+      className={`sticky top-0 z-30 w-full border-b border-white/10 bg-[#070A07]/65 text-white shadow-xl backdrop-blur-xl transition-transform duration-500 ease-in-out ${
+        headerHidden ? "-translate-y-full" : "translate-y-0"
+      }`}
+    >
       <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:ps-20 lg:pe-8">
         {/* Top Row: Single-row mfsupps-style glass header on mobile, full header on desktop */}
         <div className="flex items-center justify-between gap-2.5 py-1.5 md:py-3 lg:gap-6">
@@ -136,6 +158,7 @@ export function Header() {
               <div className="relative flex-1 min-w-0">
                 <AnimatedPlaceholder />
                 <input
+                  id="store-search-input"
                   type="text"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
