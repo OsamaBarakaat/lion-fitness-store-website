@@ -22,6 +22,16 @@ import { API_URL, mapApiProduct } from "@/lib/backend";
 import { NAV_ITEMS } from "@/data/navigation";
 import { Product } from "@/types/store";
 
+function normalizeSearch(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, "")
+    .replace(/[أإآ]/g, "ا")
+    .replace(/ة/g, "ه")
+    .replace(/ى/g, "ي")
+    .trim();
+}
+
 export function Header() {
   const {
     locale,
@@ -88,23 +98,48 @@ export function Header() {
       setSearchResults([]);
       return;
     }
+
+    const normQ = normalizeSearch(q);
+    const localMatches = PRODUCTS.filter((p) => {
+      const haystack = normalizeSearch(
+        [
+          p.name.en,
+          p.name.ar,
+          p.shortDescription.en,
+          p.shortDescription.ar,
+          p.brandName,
+          p.categoryName.en,
+          p.categoryName.ar,
+          p.sku,
+          ...(p.tags || []),
+        ]
+          .filter(Boolean)
+          .join(" ")
+      );
+      return haystack.includes(normQ);
+    }).slice(0, 8);
+    setSearchResults(localMatches);
+
+    let active = true;
     const timer = setTimeout(() => {
       fetch(`${API_URL}/products?q=${encodeURIComponent(q)}&limit=8`, {
         cache: "no-store",
       })
         .then((res) => (res.ok ? res.json() : null))
         .then((data) => {
-          if (data && Array.isArray(data.items)) {
+          if (!active || !data) return;
+          if (Array.isArray(data.items) && data.items.length > 0) {
             setSearchResults(data.items.map(mapApiProduct));
-          } else if (Array.isArray(data)) {
+          } else if (Array.isArray(data) && data.length > 0) {
             setSearchResults(data.map(mapApiProduct));
           }
         })
-        .catch(() => {
-          setSearchResults([]);
-        });
-    }, 220);
-    return () => clearTimeout(timer);
+        .catch(() => {});
+    }, 200);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
   }, [query, PRODUCTS]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
@@ -161,7 +196,10 @@ export function Header() {
                   id="store-search-input"
                   type="text"
                   value={query}
-                  onChange={(e) => setQuery(e.target.value)}
+                  onChange={(e) => {
+                    setQuery(e.target.value);
+                    setSearchFocused(true);
+                  }}
                   onFocus={() => setSearchFocused(true)}
                   aria-label={t.searchPrefix}
                   className="w-full bg-transparent px-3.5 md:px-4 py-1 md:py-1.5 text-[16px] md:text-sm text-white focus:outline-none"
