@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import {
   Truck,
@@ -13,6 +13,8 @@ import {
   ShoppingCart,
   Wallet,
   Banknote,
+  ChevronDown,
+  PhoneCall,
 } from "lucide-react";
 import { LionLogo } from "./Logo";
 import { useStore } from "@/context/StoreContext";
@@ -25,47 +27,68 @@ import {
 
 export function Footer() {
   const { locale, t, cartCount, openCart, setMobileMenuOpen, siteSettings: STORE_INFO } = useStore();
+  const [openAccordion, setOpenAccordion] = useState<"categories" | "links" | null>(null);
+
+  const toggleAccordion = (section: "categories" | "links") => {
+    setOpenAccordion((prev) => (prev === section ? null : section));
+  };
 
   return (
     <>
-      <footer className="mt-16 pb-16 md:pb-0 lg:ps-14">
+      <footer className="mt-10 sm:mt-16 pb-20 md:pb-0 lg:ps-14">
         <div className="mx-auto max-w-[1440px] px-3 sm:px-6 lg:px-8">
           {/* Top 4-column Trust/Value Strip (Lion Fitness Obsidian & Volt Identity) */}
-          <div className="grid grid-cols-2 gap-4 rounded-t-3xl border-x border-t border-[#1E2A1E] bg-[#111611] px-6 py-6 text-white md:grid-cols-4">
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
-                <Truck className="h-5 w-5" />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 rounded-t-3xl border-x border-t border-[#1E2A1E] bg-[#111611] px-3.5 py-4 sm:px-6 sm:py-6 text-white md:grid-cols-4">
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
+                <Truck className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <div>
-                <p className="text-sm font-extrabold text-white">{t.trustFastShipping}</p>
-                <p className="text-xs text-[#94A394]">{t.trustFastShippingSub}</p>
-              </div>
-            </div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
-                <ShieldCheck className="h-5 w-5" />
-              </div>
-              <div>
-                <p className="text-sm font-extrabold text-white">{t.trustOnlinePayment}</p>
-                <p className="text-xs text-[#94A394]">{t.trustOnlinePaymentSub}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-extrabold leading-tight text-white">
+                  {t.trustFastShipping}
+                </p>
+                <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-[#94A394]">
+                  {t.trustFastShippingSub}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
-                <Headphones className="h-5 w-5" />
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
+                <ShieldCheck className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <div>
-                <p className="text-sm font-extrabold text-white">{t.trustSupport}</p>
-                <p className="text-xs text-[#94A394]">{t.trustSupportSub}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-extrabold leading-tight text-white">
+                  {t.trustOnlinePayment}
+                </p>
+                <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-[#94A394]">
+                  {t.trustOnlinePaymentSub}
+                </p>
               </div>
             </div>
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
-                <RotateCcw className="h-5 w-5" />
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
+                <Headphones className="h-4 w-4 sm:h-5 sm:w-5" />
               </div>
-              <div>
-                <p className="text-sm font-extrabold text-white">{t.trustReturns}</p>
-                <p className="text-xs text-[#94A394]">{t.trustReturnsSub}</p>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-extrabold leading-tight text-white">
+                  {t.trustSupport}
+                </p>
+                <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-[#94A394]">
+                  {t.trustSupportSub}
+                </p>
+              </div>
+            </div>
+            <div className="flex items-start sm:items-center gap-2.5 sm:gap-3">
+              <div className="flex h-9 w-9 sm:h-11 sm:w-11 shrink-0 items-center justify-center rounded-xl sm:rounded-2xl border border-[#D9FF00]/25 bg-[#D9FF00]/10 text-[#D9FF00]">
+                <RotateCcw className="h-4 w-4 sm:h-5 sm:w-5" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs sm:text-sm font-extrabold leading-tight text-white">
+                  {t.trustReturns}
+                </p>
+                <p className="mt-0.5 text-[11px] sm:text-xs leading-snug text-[#94A394]">
+                  {t.trustReturnsSub}
+                </p>
               </div>
             </div>
           </div>
@@ -73,30 +96,21 @@ export function Footer() {
 
         {/* Main 4-Column Obsidian Footer */}
         <div className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white">
-          <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-12 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 gap-10 md:grid-cols-2 lg:grid-cols-4">
+          <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
+            <div className="grid grid-cols-1 gap-6 md:gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}
-              <div className="space-y-4">
+              <div className="flex flex-col items-center text-center md:items-start md:text-start space-y-4">
                 <LionLogo />
-                <p className="text-xs leading-relaxed text-[#94A394]">
+                <p className="max-w-xs text-xs leading-relaxed text-[#94A394]">
                   {t.brandTagline}
                 </p>
                 <div className="flex items-center gap-2.5 pt-1">
-                  <a
-                    href={STORE_INFO.whatsappUrl}
-                    target="_blank"
-                    rel="noreferrer"
-                    aria-label="WhatsApp"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25D366] text-white transition hover:scale-110"
-                  >
-                    <WhatsAppIcon className="h-4 w-4" />
-                  </a>
                   <a
                     href={STORE_INFO.facebookUrl}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Facebook"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1877F2] text-white transition hover:scale-110"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611] text-[#1877F2] transition hover:border-[#D9FF00] hover:scale-105"
                   >
                     <FacebookIcon className="h-4 w-4" />
                   </a>
@@ -105,28 +119,56 @@ export function Footer() {
                     target="_blank"
                     rel="noreferrer"
                     aria-label="Instagram"
-                    className="flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-tr from-[#F58529] via-[#DD2A7B] to-[#8134AF] text-white transition hover:scale-110"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611] text-[#E1306C] transition hover:border-[#D9FF00] hover:scale-105"
                   >
                     <InstagramIcon className="h-4 w-4" />
+                  </a>
+                  <a
+                    href={STORE_INFO.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    aria-label="WhatsApp"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611] text-[#25D366] transition hover:border-[#D9FF00] hover:scale-105"
+                  >
+                    <WhatsAppIcon className="h-4 w-4" />
                   </a>
                   <a
                     href={STORE_INFO.tiktokUrl}
                     target="_blank"
                     rel="noreferrer"
                     aria-label="TikTok"
-                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#2A3B2A] bg-[#141A14] text-white transition hover:scale-110"
+                    className="flex h-9 w-9 items-center justify-center rounded-full border border-[#243424] bg-[#111611] text-white transition hover:border-[#D9FF00] hover:scale-105"
                   >
                     <TikTokIcon className="h-4 w-4" />
                   </a>
                 </div>
               </div>
 
-              {/* Col 2: Important Categories */}
-              <div>
-                <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
+              {/* Col 2: Important Categories (Accordion on Mobile, Open on Desktop) */}
+              <div className="border-y border-[#1E2A1E] md:border-none">
+                <button
+                  type="button"
+                  onClick={() => toggleAccordion("categories")}
+                  aria-expanded={openAccordion === "categories"}
+                  className="flex w-full items-center justify-between py-3.5 text-start md:hidden"
+                >
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                    {t.importantCategories}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-[#D9FF00] transition-transform duration-200 ${
+                      openAccordion === "categories" ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                <h3 className="hidden md:block mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.importantCategories}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-[#94A394]">
+                <ul
+                  className={`space-y-2.5 text-xs text-[#94A394] pb-4 md:pb-0 ${
+                    openAccordion === "categories" ? "block" : "hidden md:block"
+                  }`}
+                >
                   <li>
                     <Link href="/shop?category=protein" className="hover:text-[#D9FF00]">
                       {locale === "ar" ? "البروتين" : "Protein"}
@@ -160,12 +202,31 @@ export function Footer() {
                 </ul>
               </div>
 
-              {/* Col 3: Useful Links */}
-              <div>
-                <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
+              {/* Col 3: Useful Links (Accordion on Mobile, Open on Desktop) */}
+              <div className="border-b border-[#1E2A1E] md:border-none -mt-6 md:mt-0">
+                <button
+                  type="button"
+                  onClick={() => toggleAccordion("links")}
+                  aria-expanded={openAccordion === "links"}
+                  className="flex w-full items-center justify-between py-3.5 text-start md:hidden"
+                >
+                  <span className="text-xs font-extrabold uppercase tracking-wider text-white">
+                    {t.usefulLinks}
+                  </span>
+                  <ChevronDown
+                    className={`h-4 w-4 text-[#D9FF00] transition-transform duration-200 ${
+                      openAccordion === "links" ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+                <h3 className="hidden md:block mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.usefulLinks}
                 </h3>
-                <ul className="space-y-2.5 text-xs text-[#94A394]">
+                <ul
+                  className={`space-y-2.5 text-xs text-[#94A394] pb-4 md:pb-0 ${
+                    openAccordion === "links" ? "block" : "hidden md:block"
+                  }`}
+                >
                   <li>
                     <Link href="/about" className="hover:text-[#D9FF00]">
                       {t.aboutUs}
@@ -206,10 +267,38 @@ export function Footer() {
 
               {/* Col 4: Contact Us */}
               <div>
-                <h3 className="mb-4 text-sm font-extrabold uppercase tracking-wider text-white">
+                <h3 className="mb-3 md:mb-4 text-xs md:text-sm font-extrabold uppercase tracking-wider text-white">
                   {t.contactUs}
                 </h3>
-                <div className="space-y-3 text-xs text-[#94A394]">
+                {/* Mobile Contact Action Buttons (mfsupps-style) */}
+                <div className="flex flex-col gap-2.5 md:hidden">
+                  <a
+                    href={`tel:${STORE_INFO.phoneRaw}`}
+                    className="flex items-center justify-center gap-2 rounded-xl border border-[#243424] bg-[#111611] px-4 py-2.5 text-xs font-bold text-white transition hover:border-[#D9FF00]"
+                  >
+                    <PhoneCall className="h-4 w-4 text-[#D9FF00]" />
+                    <span dir="ltr" className="tabular-nums">
+                      {STORE_INFO.phoneDisplay}
+                    </span>
+                  </a>
+                  <a
+                    href={STORE_INFO.whatsappUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="flex items-center justify-center gap-2 rounded-xl border border-[#243424] bg-[#111611] px-4 py-2.5 text-xs font-bold text-white transition hover:border-[#25D366]"
+                  >
+                    <WhatsAppIcon className="h-4 w-4 text-[#25D366]" />
+                    <span dir="ltr" className="tabular-nums">
+                      WhatsApp {STORE_INFO.phoneDisplay}
+                    </span>
+                  </a>
+                  <p className="text-center text-[11px] font-semibold text-[#94A394]">
+                    {t.reply247}
+                  </p>
+                </div>
+
+                {/* Desktop Contact Info */}
+                <div className="hidden md:block space-y-3 text-xs text-[#94A394]">
                   <p className="font-black text-[#D9FF00]">{STORE_INFO.slogan}</p>
                   <p className="leading-relaxed text-white/80">
                     {locale === "ar" ? STORE_INFO.locationNameAr : STORE_INFO.locationNameEn}
