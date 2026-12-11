@@ -149,7 +149,7 @@ export function Preloader() {
         }}
         className="relative z-10 flex flex-col items-center will-change-transform"
       >
-        <LionLogo compact />
+        <LionLogo compact variant="dark" />
 
         {/* Minimal dark progress bar under the icon on #D9FF00, fades out on flight */}
         <div

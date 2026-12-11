@@ -96,6 +96,15 @@ export function Footer() {
 
         {/* Main 4-Column Obsidian Footer */}
         <div className="relative overflow-hidden border-t border-[#1E2A1E] bg-[#0B0F0B] text-white">
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 opacity-[0.07]"
+            style={{
+              backgroundImage: "url('/images/lion-pattern.svg')",
+              backgroundRepeat: "repeat",
+              backgroundSize: "140px 140px",
+            }}
+          />
           <div className="relative z-10 mx-auto max-w-[1440px] px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
             <div className="grid grid-cols-1 gap-6 md:gap-10 md:grid-cols-2 lg:grid-cols-4">
               {/* Col 1: Brand & Social Icons */}

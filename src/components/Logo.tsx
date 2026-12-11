@@ -4,30 +4,37 @@ export function LionLogo({
   compact = false,
   markTarget = false,
   showSlogan = true,
+  variant = "volt",
 }: {
   compact?: boolean;
   markTarget?: boolean;
   showSlogan?: boolean;
+  variant?: "volt" | "dark";
 }) {
+  const iconSrc =
+    variant === "dark" ? "/images/lion-icon-dark.svg" : "/images/lion-icon.svg";
+
   return (
     <div className="flex items-center gap-2.5 select-none">
       <div
         data-header-logo-icon={markTarget ? "true" : undefined}
-        className="relative h-9 w-9 sm:h-10 sm:w-10 shrink-0 overflow-hidden rounded-xl ring-2 ring-[#D9FF00]/80 shadow-sm bg-[#D9FF00]"
+        className="relative flex h-9 w-8 sm:h-10 sm:w-9 shrink-0 items-center justify-center"
       >
         <img
-          src="/images/logo.jpg"
+          src={iconSrc}
           alt="Lion Fitness Store Logo"
-          className="h-full w-full object-cover"
+          className="h-full w-full object-contain"
         />
       </div>
       {!compact && (
         <div className="flex flex-col leading-none">
-          <span className="text-[15px] sm:text-[17px] font-extrabold tracking-wide text-white uppercase whitespace-nowrap">
-            LION <span className="text-[#D9FF00]">FITNESS</span>
-          </span>
+          <img
+            src="/images/lion-wordmark.svg"
+            alt="LiON Fitness Store"
+            className="h-7 sm:h-8 w-auto object-contain"
+          />
           {showSlogan && (
-            <span className="text-[9.5px] font-bold tracking-[0.18em] text-[#D9FF00]/85 uppercase mt-0.5 whitespace-nowrap">
+            <span className="mt-1 text-[9px] font-bold tracking-[0.2em] text-[#D9FF00]/85 uppercase whitespace-nowrap">
               EAT. TRAIN. ROAR.
             </span>
           )}
