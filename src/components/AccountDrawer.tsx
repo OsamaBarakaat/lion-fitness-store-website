@@ -4,6 +4,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Lock, Mail, User, X } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 
 export function AccountDrawer() {
   const {
@@ -35,12 +36,12 @@ export function AccountDrawer() {
     }
   };
 
-  const handleOAuth = async (provider: "google" | "facebook") => {
+  const handleGoogleLogin = async () => {
     setError(null);
     try {
-      await loginWithOAuth(provider);
+      await loginWithOAuth("google");
     } catch (err) {
-      setError(err instanceof Error ? err.message : "OAuth failed");
+      setError(err instanceof Error ? err.message : "Google sign in failed");
     }
   };
 
@@ -178,22 +179,14 @@ export function AccountDrawer() {
                 <div className="absolute inset-x-0 top-1/2 -z-10 h-px bg-[#1E2A1E]" />
               </div>
 
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => handleOAuth("google")}
-                  className="rounded-xl border border-[#243424] bg-[#111611] py-2 text-xs font-bold text-white hover:border-[#D9FF00]"
-                >
-                  Google
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleOAuth("facebook")}
-                  className="rounded-xl border border-[#243424] bg-[#111611] py-2 text-xs font-bold text-[#60A5FA] hover:border-[#D9FF00]"
-                >
-                  Facebook
-                </button>
-              </div>
+              <GoogleSignInButton
+                onClick={handleGoogleLogin}
+                label={
+                  locale === "ar"
+                    ? "المتابعة باستخدام Google"
+                    : "Continue with Google"
+                }
+              />
 
               <div className="pt-4 border-t border-[#1E2A1E] text-center">
                 <p className="text-xs text-[#94A394] mb-2">

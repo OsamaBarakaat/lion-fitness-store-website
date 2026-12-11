@@ -42,7 +42,7 @@ export default function CheckoutPage() {
   useEffect(() => {
     if (authUser) {
       if (!fullName && authUser.fullName) setFullName(authUser.fullName);
-      if (!phone && authUser.phone) setPhone(authUser.phone);
+      if (!phone && authUser.phone) setPhone(authUser.phone.replace(/\D/g, ""));
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [authUser]);
@@ -281,10 +281,12 @@ export default function CheckoutPage() {
                   </label>
                   <input
                     type="tel"
+                    inputMode="numeric"
+                    pattern="[0-9]*"
                     dir="ltr"
                     required
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
                     placeholder="01xxxxxxxxx"
                     className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-3.5 py-2.5 text-sm text-white focus:border-[#D9FF00] focus:outline-none"
                   />

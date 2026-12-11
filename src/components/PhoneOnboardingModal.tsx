@@ -68,10 +68,12 @@ export function PhoneOnboardingModal() {
             </label>
             <input
               type="tel"
+              inputMode="numeric"
+              pattern="[0-9]*"
               required
               dir="ltr"
               value={phone}
-              onChange={(e) => setPhone(e.target.value)}
+              onChange={(e) => setPhone(e.target.value.replace(/\D/g, ""))}
               placeholder="010xxxxxxxx"
               className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-4 py-3 text-sm text-white focus:border-[#D9FF00] focus:outline-none tabular-nums"
             />

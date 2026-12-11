@@ -49,7 +49,7 @@ interface StoreContextValue {
   sliders: ApiSliderItem[];
   siteSettings: ApiSiteSettings;
   catalogReady: boolean;
-  // Auth (Email + Google + Facebook via Supabase)
+  // Auth (Email + Google via Supabase)
   authUser: StoreAuthUser | null;
   authLoading: boolean;
   loginWithEmail: (email: string, password: string) => Promise<void>;
@@ -60,7 +60,7 @@ interface StoreContextValue {
     phone?: string
   ) => Promise<{ requiresEmailConfirmation?: boolean }>;
   updateCustomerPhone: (phone: string) => Promise<void>;
-  loginWithOAuth: (provider: "google" | "facebook") => Promise<void>;
+  loginWithOAuth: (provider: "google") => Promise<void>;
   submitForgotPassword: (payload: { email: string; fullName?: string; phone?: string; note?: string }) => Promise<void>;
   logout: () => void;
   // Cart & Storefront UI
@@ -75,8 +75,11 @@ interface StoreContextValue {
   removeFromCart: (productId: string, variantId?: string) => void;
   clearCart: () => void;
   wishlist: string[];
-  toggleWishlist: (productId: string) => void;
+  wishlistProducts: Product[];
+  wishlistLoading: boolean;
+  toggleWishlist: (productId: string) => Promise<void>;
   isWishlisted: (productId: string) => boolean;
+  refreshWishlist: () => Promise<void>;
   compareList: string[];
   toggleCompare: (productId: string) => void;
   isCompared: (productId: string) => boolean;
@@ -148,7 +151,10 @@ export function StoreProvider({
   const [authLoading, setAuthLoading] = useState(true);
   const [cart, setCart] = useState<CartItem[]>([]);
   const [wishlist, setWishlist] = useState<string[]>([]);
+  const [wishlistProducts, setWishlistProducts] = useState<Product[]>([]);
+  const [wishlistLoading, setWishlistLoading] = useState(false);
   const [compareList, setCompareList] = useState<string[]>([]);
+  const [toast, setToast] = useState<string | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isCategoryDrawerOpen, setCategoryDrawerOpen] = useState(false);
   const [isAccountDrawerOpen, setAccountDrawerOpen] = useState(false);
@@ -167,10 +173,11 @@ export function StoreProvider({
       }
       const savedCart = localStorage.getItem(STORAGE_KEYS.cart);
       if (savedCart) setCart(JSON.parse(savedCart));
-      const savedWishlist = localStorage.getItem(STORAGE_KEYS.wishlist);
-      if (savedWishlist) setWishlist(JSON.parse(savedWishlist));
       const savedCompare = localStorage.getItem(STORAGE_KEYS.compare);
-      if (savedCompare) setCompareList(JSON.parse(savedCompare));
+      if (savedCompare) {
+        const parsed = JSON.parse(savedCompare);
+        if (Array.isArray(parsed)) setCompareList(parsed.slice(0, 2));
+      }
     } catch {
       // Ignore storage errors
     }
@@ -311,7 +318,7 @@ export function StoreProvider({
     setAuthUser((prev) => (prev ? { ...prev, phone: data.phone } : prev));
   };
 
-  const loginWithOAuth = async (provider: "google" | "facebook") => {
+  const loginWithOAuth = async (provider: "google" = "google") => {
     const redirectTo = `${window.location.origin}/account`;
     const res = await fetch(
       `${API_URL}/auth/oauth/${provider}?redirectTo=${encodeURIComponent(redirectTo)}`
@@ -337,9 +344,72 @@ export function StoreProvider({
     if (!res.ok) throw new Error("Failed to submit reset request");
   };
 
+  const showToast = (message: string) => {
+    setToast(message);
+  };
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 3200);
+    return () => clearTimeout(timer);
+  }, [toast]);
+
+  const refreshWishlist = async () => {
+    const token = localStorage.getItem(STORAGE_KEYS.token);
+    if (!token) {
+      setWishlist([]);
+      setWishlistProducts([]);
+      return;
+    }
+    setWishlistLoading(true);
+    try {
+      const res = await fetch(`${API_URL}/favorites`, {
+        headers: { Authorization: `Bearer ${token}` },
+        cache: "no-store",
+      });
+      if (res.ok) {
+        const data = await res.json();
+        setWishlist(Array.isArray(data?.productIds) ? data.productIds : []);
+        setWishlistProducts(
+          Array.isArray(data?.products) ? data.products.map(mapApiProduct) : []
+        );
+      }
+    } catch {
+      // ignore network errors
+    } finally {
+      setWishlistLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    const userId = authUser?.id;
+    if (!userId) return;
+    const token = localStorage.getItem(STORAGE_KEYS.token);
+    if (!token) return;
+    let active = true;
+    fetch(`${API_URL}/favorites`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (!active || !data) return;
+        setWishlist(Array.isArray(data.productIds) ? data.productIds : []);
+        setWishlistProducts(
+          Array.isArray(data.products) ? data.products.map(mapApiProduct) : []
+        );
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [authUser?.id]);
+
   const logout = () => {
     localStorage.removeItem(STORAGE_KEYS.token);
     setAuthUser(null);
+    setWishlist([]);
+    setWishlistProducts([]);
   };
 
   const dir: "ltr" | "rtl" = locale === "ar" ? "rtl" : "ltr";
@@ -364,14 +434,7 @@ export function StoreProvider({
   useEffect(() => {
     if (!hydrated) return;
     try {
-      localStorage.setItem(STORAGE_KEYS.wishlist, JSON.stringify(wishlist));
-    } catch {}
-  }, [wishlist, hydrated]);
-
-  useEffect(() => {
-    if (!hydrated) return;
-    try {
-      localStorage.setItem(STORAGE_KEYS.compare, JSON.stringify(compareList));
+      localStorage.setItem(STORAGE_KEYS.compare, JSON.stringify(compareList.slice(0, 2)));
     } catch {}
   }, [compareList, hydrated]);
 
@@ -421,20 +484,77 @@ export function StoreProvider({
 
   const clearCart = () => setCart([]);
 
-  const toggleWishlist = (productId: string) => {
+  const toggleWishlist = async (productId: string) => {
+    if (!authUser) {
+      showToast(
+        locale === "ar"
+          ? "يرجى تسجيل الدخول أولاً لإضافة المنتجات إلى المفضلة"
+          : "Please sign in first to add items to your favorites"
+      );
+      setAccountDrawerOpen(true);
+      return;
+    }
+
+    const token = localStorage.getItem(STORAGE_KEYS.token);
+    if (!token) {
+      setAccountDrawerOpen(true);
+      return;
+    }
+
+    const wasWishlisted = wishlist.includes(productId);
     setWishlist((prev) =>
-      prev.includes(productId) ? prev.filter((id) => id !== productId) : [...prev, productId]
+      wasWishlisted ? prev.filter((id) => id !== productId) : [...prev, productId]
     );
+
+    try {
+      const res = await fetch(`${API_URL}/favorites/toggle`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({ productId }),
+      });
+      if (!res.ok) throw new Error("Failed to update favorites");
+      const data = await res.json();
+      if (Array.isArray(data?.productIds)) {
+        setWishlist(data.productIds);
+      }
+      if (Array.isArray(data?.products)) {
+        setWishlistProducts(data.products.map(mapApiProduct));
+      }
+    } catch {
+      setWishlist((prev) =>
+        wasWishlisted
+          ? prev.includes(productId)
+            ? prev
+            : [...prev, productId]
+          : prev.filter((id) => id !== productId)
+      );
+      showToast(
+        locale === "ar"
+          ? "تعذر تحديث المفضلة، حاول مرة أخرى"
+          : "Could not update favorites, please try again"
+      );
+    }
   };
 
   const isWishlisted = (productId: string) => wishlist.includes(productId);
 
   const toggleCompare = (productId: string) => {
-    setCompareList((prev) =>
-      prev.includes(productId)
-        ? prev.filter((id) => id !== productId)
-        : [...prev.slice(-3), productId]
-    );
+    if (compareList.includes(productId)) {
+      setCompareList((prev) => prev.filter((id) => id !== productId));
+      return;
+    }
+    if (compareList.length >= 2) {
+      showToast(
+        locale === "ar"
+          ? "يمكنك مقارنة منتجين كحد أقصى"
+          : "You can compare up to 2 products maximum"
+      );
+      return;
+    }
+    setCompareList((prev) => [...prev, productId]);
   };
 
   const isCompared = (productId: string) => compareList.includes(productId);
@@ -482,8 +602,11 @@ export function StoreProvider({
     removeFromCart,
     clearCart,
     wishlist,
+    wishlistProducts,
+    wishlistLoading,
     toggleWishlist,
     isWishlisted,
+    refreshWishlist,
     compareList,
     toggleCompare,
     isCompared,
@@ -495,7 +618,20 @@ export function StoreProvider({
     setMobileMenuOpen,
   };
 
-  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+  return (
+    <StoreContext.Provider value={value}>
+      {children}
+      {toast && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="fixed bottom-5 left-1/2 z-[9999] -translate-x-1/2 rounded-full border border-[#D9FF00]/50 bg-[#0B100B]/95 px-5 py-2.5 text-xs font-extrabold text-[#D9FF00] shadow-[0_10px_30px_rgba(0,0,0,0.65)] backdrop-blur-md"
+        >
+          {toast}
+        </div>
+      )}
+    </StoreContext.Provider>
+  );
 }
 
 export function useStore() {

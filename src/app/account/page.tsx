@@ -5,6 +5,7 @@ import { KeyRound, Package, UserCheck } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
 import { API_URL } from "@/lib/backend";
 import { formatEGP } from "@/data/catalog";
+import { GoogleSignInButton } from "@/components/GoogleSignInButton";
 import {
   getOrderStatusInfo,
   OrderTracker,
@@ -327,9 +328,11 @@ export default function AccountPage() {
               />
               <input
                 type="tel"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 dir="ltr"
                 value={forgotPhone}
-                onChange={(e) => setForgotPhone(e.target.value)}
+                onChange={(e) => setForgotPhone(e.target.value.replace(/\D/g, ""))}
                 placeholder="01xxxxxxxxx"
                 className="w-full rounded-xl border border-[#243424] bg-[#111611] px-3 py-2 text-xs text-white"
               />
@@ -343,21 +346,15 @@ export default function AccountPage() {
             </form>
           )}
 
-          <div className="grid grid-cols-2 gap-3 pt-2">
-            <button
-              type="button"
+          <div className="pt-2">
+            <GoogleSignInButton
               onClick={() => loginWithOAuth("google")}
-              className="rounded-xl border border-[#243424] bg-[#0B100B] py-2.5 text-xs font-bold text-white hover:border-[#D9FF00]"
-            >
-              Google
-            </button>
-            <button
-              type="button"
-              onClick={() => loginWithOAuth("facebook")}
-              className="rounded-xl border border-[#243424] bg-[#0B100B] py-2.5 text-xs font-bold text-[#60A5FA] hover:border-[#D9FF00]"
-            >
-              Facebook
-            </button>
+              label={
+                locale === "ar"
+                  ? "المتابعة باستخدام Google"
+                  : "Continue with Google"
+              }
+            />
           </div>
         </div>
 
@@ -379,10 +376,12 @@ export default function AccountPage() {
           />
           <input
             type="tel"
+            inputMode="numeric"
+            pattern="[0-9]*"
             required
             dir="ltr"
             value={regPhone}
-            onChange={(e) => setRegPhone(e.target.value)}
+            onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, ""))}
             placeholder={locale === "ar" ? "رقم الهاتف * (010xxxxxxxx)" : "Phone number * (010xxxxxxxx)"}
             className="w-full rounded-xl border border-[#243424] bg-[#0B100B] px-4 py-2.5 text-sm text-white focus:border-[#D9FF00] focus:outline-none tabular-nums"
           />

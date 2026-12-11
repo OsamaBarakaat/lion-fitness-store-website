@@ -111,7 +111,13 @@ export default function ContactsPage() {
                 />
                 <input
                   type="tel"
+                  inputMode="numeric"
+                  pattern="[0-9]*"
+                  dir="ltr"
                   required
+                  onInput={(e) => {
+                    e.currentTarget.value = e.currentTarget.value.replace(/\D/g, "");
+                  }}
                   placeholder={locale === "ar" ? "رقم الموبايل *" : "Phone *"}
                   className="rounded-xl border border-[#243424] bg-[#0B100B] px-4 py-2.5 text-sm text-white focus:border-[#D9FF00] focus:outline-none"
                 />

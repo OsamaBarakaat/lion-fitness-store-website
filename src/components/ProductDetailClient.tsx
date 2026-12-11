@@ -428,7 +428,13 @@ export function ProductDetailClient({ product: initialProduct }: { product: Prod
                 }`}
               >
                 <ArrowLeftRight className="h-4 w-4" />
-                <span>{t.addToCompare}</span>
+                <span>
+                  {compared
+                    ? locale === "ar"
+                      ? "في المقارنة"
+                      : "In compare"
+                    : t.addToCompare}
+                </span>
               </button>
             </div>
             <button
